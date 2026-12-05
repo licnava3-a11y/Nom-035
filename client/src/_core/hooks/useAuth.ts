@@ -25,11 +25,17 @@ export function useAuth(options?: UseAuthOptions) {
   // Contador de reintentos manuales
   const [retryCount, setRetryCount] = useState(0);
 
+  // Respaldo por instancia si el navegador bloquea Storage (incluido su getter).
+  const redirectThrottle = useRef({
+    lastRedirect: null as number | null,
+    storageBlocked: false,
+  });
+
   const meQuery = trpc.auth.me.useQuery(undefined, {
-    retry: 3,                     // 3 reintentos automáticos en caso de fallo de red
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000), // backoff: 1s, 2s, 4s
+    retry: 3, // 3 reintentos automáticos en caso de fallo de red
+    retryDelay: attempt => Math.min(1000 * 2 ** attempt, 8000), // backoff: 1s, 2s, 4s
     refetchOnWindowFocus: false,
-    staleTime: 60_000,            // fresco por 60s
+    staleTime: 60_000, // fresco por 60s
     // Forzar re-fetch cuando el usuario hace clic en "Reintentar"
     // eslint-disable-next-line react-hooks/exhaustive-deps
   });
@@ -65,21 +71,25 @@ export function useAuth(options?: UseAuthOptions) {
     }
   }, [logoutMutation, utils]);
 
-  const state = useMemo(() => {
-    // Solo persistir en localStorage cuando la query terminó (no durante loading)
-    // y solo si hay un usuario válido o si la sesión expiró explícitamente (null)
-    // NUNCA guardar undefined (estado de carga) para evitar falsos positivos en LandingPage
-    if (!meQuery.isLoading) {
+  // Caché opcional después del commit; auth.me sigue siendo la fuente autoritativa.
+  useEffect(() => {
+    if (meQuery.isLoading) return;
+    try {
       if (meQuery.data) {
-        // Sesión activa: guardar datos del usuario
-        localStorage.setItem("manus-runtime-user-info", JSON.stringify(meQuery.data));
+        localStorage.setItem(
+          "manus-runtime-user-info",
+          JSON.stringify(meQuery.data)
+        );
       } else if (meQuery.data === null) {
-        // Sesión expirada: limpiar caché para evitar redirección instantánea en LandingPage
         localStorage.removeItem("manus-runtime-user-info");
       }
-      // Si hay error de red (undefined), NO tocar localStorage (mantener caché anterior)
+      // undefined/carga/error de red: conservar la caché anterior.
+    } catch {
+      // Storage/getters o JSON pueden fallar; nunca deben afectar la autenticación.
     }
+  }, [meQuery.data, meQuery.isLoading]);
 
+  const state = useMemo(() => {
     // Determinar si es un error de autenticación explícito (401) vs timeout/red
     const isAuthError =
       meQuery.error instanceof TRPCClientError &&
@@ -92,7 +102,8 @@ export function useAuth(options?: UseAuthOptions) {
     // NO consideramos timeout como "no autenticado"
     const isLoading = meQuery.isLoading || logoutMutation.isPending;
     const isAuthenticated = Boolean(meQuery.data);
-    const isUnauthenticated = !isLoading && (isAuthError || meQuery.data === null);
+    const isUnauthenticated =
+      !isLoading && (isAuthError || meQuery.data === null);
 
     return {
       user: meQuery.data ?? null,
@@ -117,7 +128,12 @@ export function useAuth(options?: UseAuthOptions) {
     if (state.loading) return;
     if (state.user) {
       // User is authenticated — clear the redirect throttle so future logouts work
-      sessionStorage.removeItem("_last_login_redirect");
+      redirectThrottle.current.lastRedirect = null;
+      try {
+        sessionStorage.removeItem("_last_login_redirect");
+      } catch {
+        redirectThrottle.current.storageBlocked = true;
+      }
       return;
     }
     if (!state.isUnauthenticated) return; // No redirigir si es error de red/timeout
@@ -133,13 +149,38 @@ export function useAuth(options?: UseAuthOptions) {
     if (isInAuthFlow) return;
 
     // Anti-loop guard: throttle consecutive redirects
-    const lastRedirect = sessionStorage.getItem("_last_login_redirect");
+    let lastRedirect = redirectThrottle.current.lastRedirect;
+    if (!redirectThrottle.current.storageBlocked) {
+      try {
+        const stored = sessionStorage.getItem("_last_login_redirect");
+        const storedTimestamp = stored === null ? NaN : parseInt(stored, 10);
+        if (Number.isFinite(storedTimestamp)) {
+          lastRedirect =
+            lastRedirect === null
+              ? storedTimestamp
+              : Math.max(lastRedirect, storedTimestamp);
+          redirectThrottle.current.lastRedirect = lastRedirect;
+        }
+      } catch {
+        redirectThrottle.current.storageBlocked = true;
+      }
+    }
     const now = Date.now();
-    if (lastRedirect && now - parseInt(lastRedirect, 10) < 3000) {
-      console.warn("[useAuth] Redirect throttled — too soon after last redirect");
+    if (lastRedirect !== null && now - lastRedirect < 3000) {
+      console.warn(
+        "[useAuth] Redirect throttled — too soon after last redirect"
+      );
       return;
     }
-    sessionStorage.setItem("_last_login_redirect", String(now));
+    // Actualizar primero memoria: incluso un setItem fallido conserva la guardia.
+    redirectThrottle.current.lastRedirect = now;
+    if (!redirectThrottle.current.storageBlocked) {
+      try {
+        sessionStorage.setItem("_last_login_redirect", String(now));
+      } catch {
+        redirectThrottle.current.storageBlocked = true;
+      }
+    }
 
     window.location.href = redirectPath;
   }, [
@@ -153,7 +194,7 @@ export function useAuth(options?: UseAuthOptions) {
   return {
     ...state,
     refresh: () => {
-      setRetryCount((c) => c + 1);
+      setRetryCount(c => c + 1);
     },
     logout,
   };

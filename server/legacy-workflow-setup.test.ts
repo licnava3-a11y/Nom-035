@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -34,6 +36,84 @@ function getSteps(job: string) {
   return (
     job.match(/^      - name:[\s\S]*?(?=^      - name:|$(?![\s\S]))/gm) ?? []
   );
+}
+
+function getBlock(step: string, field: "run" | "script") {
+  const block = step.match(
+    new RegExp(`^([ \\t]*)${field}: \\|\\n([\\s\\S]*)`, "m")
+  );
+  expect(block).not.toBeNull();
+  const indentation = block![1].length + 2;
+  return block![2]
+    .split("\n")
+    .map(line => line.slice(indentation))
+    .join("\n");
+}
+
+function getTypeScriptStep(name: string) {
+  const step = getSteps(
+    getJob(readWorkflow("ci-typescript.yml"), "typescript-check")
+  ).find(step => step.includes(`- name: ${name}\n`));
+  expect(step).toBeDefined();
+  return step!;
+}
+
+type TypeScriptResult = {
+  compilerOutcome: string;
+  compilerExitCode: string;
+  countOutcome: string;
+  errorCount: string;
+};
+
+function renderTypeScriptExpressions(source: string, result: TypeScriptResult) {
+  const expressions: Record<string, string> = {
+    "steps.tsc.outcome": result.compilerOutcome,
+    "steps.tsc.outputs.exit_code": result.compilerExitCode,
+    "steps.count-errors.outcome": result.countOutcome,
+    "steps.count-errors.outputs.error_count": result.errorCount,
+  };
+  return source.replace(/\$\{\{\s*(.*?)\s*\}\}/g, (_, expression: string) => {
+    expect(Object.keys(expressions)).toContain(expression);
+    return expressions[expression];
+  });
+}
+
+function compilerComment(result: TypeScriptResult) {
+  const step = getTypeScriptStep("Comment PR with TypeScript results");
+  const script = getBlock(step, "script");
+  expect(step).toContain(
+    "TS_ERROR_COUNT: ${{ steps.count-errors.outputs.error_count }}"
+  );
+  expect(step).toContain("TS_COMPILER_OUTCOME: ${{ steps.tsc.outcome }}");
+  expect(step).toContain(
+    "TS_COMPILER_EXIT_CODE: ${{ steps.tsc.outputs.exit_code }}"
+  );
+  expect(step).toContain("TS_COUNT_OUTCOME: ${{ steps.count-errors.outcome }}");
+  // Ejecuta la construcción real del mensaje, sin llamar a GitHub ni simular el compilador.
+  const messageScript = script.split("github.rest.issues.createComment({")[0];
+  return new Function("process", `${messageScript}\nreturn message;`)({
+    env: {
+      TS_ERROR_COUNT: result.errorCount,
+      TS_COMPILER_OUTCOME: result.compilerOutcome,
+      TS_COMPILER_EXIT_CODE: result.compilerExitCode,
+      TS_COUNT_OUTCOME: result.countOutcome,
+    },
+  }) as string;
+}
+
+function shouldFailTypeScript(result: TypeScriptResult) {
+  const step = getTypeScriptStep("Fail if TypeScript errors found");
+  const condition = step.match(/^        if: (.*)$/m)?.[1];
+  expect(condition).toBeDefined();
+  expect(condition).toContain("always()");
+  const expression = condition!
+    .replace("always()", "true")
+    .replace(/steps\.[\w-]+\.(?:outputs\.[\w_]+|outcome)/g, reference =>
+      JSON.stringify(
+        renderTypeScriptExpressions(`\${{ ${reference} }}`, result)
+      )
+    );
+  return new Function(`return ${expression};`)() as boolean;
 }
 
 describe.each(legacyJobs)(
@@ -118,7 +198,7 @@ describe("preservación de validaciones reales heredadas", () => {
     expect(lint).toContain(
       'run: pnpm exec prettier --check "**/*.{ts,tsx,js,jsx,json,css,md}"'
     );
-    expect(typescript).toContain("run: pnpm exec tsc --noEmit");
+    expect(typescript).toMatch(/^\s+pnpm exec tsc --noEmit(?:\s|$)/m);
     expect(typescript).toContain("- name: Fail if TypeScript errors found");
     expect(typescript).toContain("exit 1");
   });
@@ -142,5 +222,197 @@ describe("preservación de validaciones reales heredadas", () => {
     expect(workflow).toContain("http://localhost:3000");
     expect(workflow).toContain("run: pnpm exec playwright test");
     expect(workflow).toContain("uses: actions/upload-artifact@v4");
+  });
+});
+
+describe("resultados honestos del compilador TypeScript", () => {
+  it("ejecuta tsc una sola vez y conserva su log y código de salida", () => {
+    const steps = getSteps(
+      getJob(readWorkflow("ci-typescript.yml"), "typescript-check")
+    );
+    const compiler = getTypeScriptStep("Run TypeScript compiler");
+    const count = getTypeScriptStep("Count TypeScript errors");
+    const compilerRun = getBlock(compiler, "run");
+    const countRun = getBlock(count, "run");
+
+    const commands = steps
+      .filter(step => /^        run: \|/m.test(step))
+      .map(step => getBlock(step, "run"))
+      .join("\n");
+    expect(commands.match(/pnpm exec tsc --noEmit/g)).toHaveLength(1);
+    expect(compilerRun).toContain('pnpm exec tsc --noEmit > "$TSC_LOG" 2>&1');
+    expect(compilerRun).toContain("|| TSC_EXIT_CODE=$?");
+    expect(compilerRun).toContain('cat "$TSC_LOG"');
+    expect(compilerRun).toContain("printf 'exit_code=%s\\n'");
+    expect(compilerRun).toContain('exit "$TSC_EXIT_CODE"');
+    expect(compiler).toContain("continue-on-error: true");
+    expect(count).toContain(
+      "if: always() && steps.tsc.outputs.exit_code != ''"
+    );
+    expect(countRun).toContain('"$RUNNER_TEMP/typescript-check.log"');
+    expect(countRun).not.toContain("pnpm exec");
+  });
+
+  it.each([
+    { name: "log vacío", log: "", expected: "0" },
+    {
+      name: "cero coincidencias",
+      log: "Compilation completed.\n",
+      expected: "0",
+    },
+    {
+      name: "dos errores TS",
+      log: "a.ts(1,1): error TS2322: Type mismatch\nb.ts(1,1): error TS2345: Invalid argument\n",
+      expected: "2",
+    },
+    {
+      name: "fallo no TS por memoria",
+      log: "FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory\nAborted (core dumped)\n",
+      expected: "0",
+    },
+    {
+      name: "fallo no TS por dependencias",
+      log: 'ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL Command "tsc" not found\n',
+      expected: "0",
+    },
+  ])(
+    "cuenta $name con un único output de una línea en Bash estricto",
+    ({ log, expected }) => {
+      const directory = mkdtempSync(resolve(tmpdir(), "typescript-count-"));
+      const output = resolve(directory, "github-output");
+      try {
+        // Alimenta el log como datos; ejecuta sin reemplazos el shell de conteo del workflow.
+        const result = spawnSync(
+          "bash",
+          [
+            "--noprofile",
+            "--norc",
+            "-e",
+            "-o",
+            "pipefail",
+            "-c",
+            `printf '%s' "$COMPILER_LOG" > "$RUNNER_TEMP/typescript-check.log"\n${getBlock(getTypeScriptStep("Count TypeScript errors"), "run")}`,
+          ],
+          {
+            encoding: "utf8",
+            env: {
+              ...process.env,
+              RUNNER_TEMP: directory,
+              GITHUB_OUTPUT: output,
+              COMPILER_LOG: log,
+            },
+          }
+        );
+        expect(result.error).toBeUndefined();
+        expect(result.status, result.stderr).toBe(0);
+        expect(readFileSync(output, "utf8")).toBe(`error_count=${expected}\n`);
+        expect(result.stdout).toBe(`TypeScript errors found: ${expected}\n`);
+      } finally {
+        rmSync(directory, { recursive: true, force: true });
+      }
+    }
+  );
+
+  it.each([
+    { compilerExitCode: "1", reason: "dependencias" },
+    { compilerExitCode: "134", reason: "OOM" },
+    { compilerExitCode: "137", reason: "proceso terminado" },
+  ])(
+    "falla y no comenta éxito con cero TS tras fallo de $reason",
+    ({ compilerExitCode }) => {
+      const result: TypeScriptResult = {
+        compilerOutcome: "failure",
+        compilerExitCode,
+        countOutcome: "success",
+        errorCount: "0",
+      };
+      expect(shouldFailTypeScript(result)).toBe(true);
+      const message = compilerComment(result);
+      expect(message).toContain("TypeScript compiler failed");
+      expect(message).toContain(`exit code: ${compilerExitCode}`);
+      expect(message).toContain("TypeScript errors counted: 0");
+      expect(message).toContain("Validation has not passed");
+      expect(message).not.toContain("No TypeScript errors found!");
+    }
+  );
+
+  it("considera el outcome aunque el código de salida indique cero", () => {
+    const result: TypeScriptResult = {
+      compilerOutcome: "failure",
+      compilerExitCode: "0",
+      countOutcome: "success",
+      errorCount: "0",
+    };
+    expect(shouldFailTypeScript(result)).toBe(true);
+    expect(compilerComment(result)).not.toContain(
+      "No TypeScript errors found!"
+    );
+  });
+
+  it("considera el código de salida aunque el outcome indique éxito", () => {
+    const result: TypeScriptResult = {
+      compilerOutcome: "success",
+      compilerExitCode: "137",
+      countOutcome: "success",
+      errorCount: "0",
+    };
+    expect(shouldFailTypeScript(result)).toBe(true);
+    expect(compilerComment(result)).toContain("TypeScript compiler failed");
+  });
+
+  it("falla con dos errores TS aun si el compilador informase éxito", () => {
+    const result: TypeScriptResult = {
+      compilerOutcome: "success",
+      compilerExitCode: "0",
+      countOutcome: "success",
+      errorCount: "2",
+    };
+    expect(shouldFailTypeScript(result)).toBe(true);
+    expect(compilerComment(result)).toContain("Found 2 TypeScript errors");
+  });
+
+  it.each([
+    { countOutcome: "failure", errorCount: "0" },
+    { countOutcome: "skipped", errorCount: "" },
+    { countOutcome: "success", errorCount: "0\n0" },
+  ])(
+    "rechaza conteo fallido, ausente o multilínea: $countOutcome / $errorCount",
+    ({ countOutcome, errorCount }) => {
+      const result: TypeScriptResult = {
+        compilerOutcome: "success",
+        compilerExitCode: "0",
+        countOutcome,
+        errorCount,
+      };
+      expect(shouldFailTypeScript(result)).toBe(true);
+      const message = compilerComment(result);
+      expect(message).toContain("Validation has not passed");
+      expect(message).not.toContain("No TypeScript errors found!");
+    }
+  );
+
+  it("no comenta éxito si la compilación fue omitida o no produjo exit code", () => {
+    const result: TypeScriptResult = {
+      compilerOutcome: "skipped",
+      compilerExitCode: "",
+      countOutcome: "skipped",
+      errorCount: "",
+    };
+    expect(shouldFailTypeScript(result)).toBe(true);
+    expect(compilerComment(result)).toContain("exit code: unavailable");
+    expect(compilerComment(result)).not.toContain(
+      "No TypeScript errors found!"
+    );
+  });
+
+  it("sólo anuncia éxito con compilador y conteo exitosos y ambos outputs cero", () => {
+    const result: TypeScriptResult = {
+      compilerOutcome: "success",
+      compilerExitCode: "0",
+      countOutcome: "success",
+      errorCount: "0",
+    };
+    expect(shouldFailTypeScript(result)).toBe(false);
+    expect(compilerComment(result)).toContain("No TypeScript errors found!");
   });
 });

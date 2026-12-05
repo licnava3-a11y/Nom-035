@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-12-05T22:29:09.302Z",
+  "url": "https://nom035mood-32dy4ksx.manus.space/dashboard",
+  "version_checked_before": "fe44965c",
+  "method": "window.location.reload diferido 250 ms, seguido de browser_view sin browser_navigate",
+  "before_time_origin": 1796509682930.9,
+  "after_time_origin": 1796509736654.7,
+  "navigation_type": "reload",
+  "navigation_response_status": 200,
+  "navigation_redirect_count": 0,
+  "auth_status": 200,
+  "authenticated": true,
+  "root_mounted": true,
+  "static_fallback_visible": false,
+  "normal_reload_passed": true,
+  "login_cycle_passed": "pending new logout/login",
+  "terms_accepted_by_agent": false,
+  "personal_data_included": false
+}
