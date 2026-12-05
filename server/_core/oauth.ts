@@ -24,6 +24,13 @@ function getQueryParam(req: Request, key: string): string | undefined {
  * Uses x-forwarded-proto and x-forwarded-host (set by Cloud Run / Manus proxy)
  * to reconstruct the correct public-facing origin.
  */
+function getRequestOrigin(req: Request): string {
+  const proto = req.get("x-forwarded-proto")?.split(",")[0]?.trim() || req.protocol;
+  const forwardedHost = req.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || req.get("host") || req.hostname;
+  return `${proto}://${host}`;
+}
+
 function buildRegisteredRedirectUri(req: Request): string {
   // DEFINITIVE FIX (2026-08-04):
   // ALWAYS use the real host from the incoming request, NEVER APP_PUBLIC_URL.
@@ -39,10 +46,9 @@ function buildRegisteredRedirectUri(req: Request): string {
   // the registered redirectUri. So we MUST reconstruct the same origin from the
   // actual request headers — this works for BOTH the sandbox preview URL AND the
   // published production domain automatically.
-  const proto = req.get("x-forwarded-proto")?.split(",")[0]?.trim() || req.protocol;
-  const host = req.get("x-forwarded-host") || req.get("host") || req.hostname;
-  const redirectUri = `${proto}://${host}/api/oauth/callback`;
-  console.log("[OAuth] Building redirectUri from request headers — proto:", proto, "host:", host, "→", redirectUri);
+  const origin = getRequestOrigin(req);
+  const redirectUri = `${origin}/api/oauth/callback`;
+  console.log("[OAuth] Building redirectUri from request headers →", redirectUri);
   return redirectUri;
 }
 
@@ -59,29 +65,27 @@ function buildRegisteredRedirectUri(req: Request): string {
 function decodeReturnPath(state: string): string {
   try {
     const decoded = atob(state);
-    // If it looks like a full URL, extract only the pathname
-    if (decoded.startsWith("http://") || decoded.startsWith("https://")) {
-      try {
-        const url = new URL(decoded);
-        // Avoid redirecting to the callback itself (would cause infinite loop)
-        const path = url.pathname;
-        if (path === "/api/oauth/callback" || path === "/manus-oauth/callback") {
-          return "/";
-        }
-        return path || "/";
-      } catch {
-        return "/";
-      }
+    // Reject before URL parsing: browsers normalize backslashes and strip some
+    // controls, which could turn an apparently internal path into an authority.
+    if (/[\\\u0000-\u001f\u007f-\u009f]/.test(decoded)) {
+      return "/";
     }
-    // It's already a path
-    if (decoded.startsWith("/")) {
-      // Avoid redirecting to the callback itself
-      if (decoded === "/api/oauth/callback" || decoded === "/manus-oauth/callback") {
-        return "/";
-      }
-      return decoded;
+    // Preserve legacy URL state compatibility, but validate the extracted path
+    // too: a URL pathname can itself begin with // and cause an open redirect.
+    const path = decoded.startsWith("http://") || decoded.startsWith("https://")
+      ? new URL(decoded).pathname
+      : decoded;
+    if (!path.startsWith("/") || path.startsWith("//")) {
+      return "/";
     }
-    return "/";
+
+    // Inspect the normalized pathname, excluding query/hash, without changing
+    // safe destinations. Match Express's default case/trailing-slash behavior.
+    const pathname = new URL(path, "https://oauth-return.example.invalid").pathname;
+    if (/^\/(?:api\/oauth|manus-oauth)\/callback\/?$/i.test(pathname)) {
+      return "/";
+    }
+    return path;
   } catch {
     return "/";
   }
@@ -211,12 +215,10 @@ async function handleOAuthCallback(req: Request, res: Response) {
 function handleOAuthLogin(req: Request, res: Response) {
   const returnTo = getQueryParam(req, "returnTo") || "/";
 
-  // Use APP_PUBLIC_URL if available (most reliable in production)
-  // This ensures the redirectUri matches exactly what the portal expects
-  const appPublicUrl = (process.env.APP_PUBLIC_URL || "").replace(/\/$/, "");
-  const proto = req.get("x-forwarded-proto")?.split(",")[0]?.trim() || req.protocol;
-  const host = req.get("x-forwarded-host") || req.get("host") || req.hostname;
-  const origin = appPublicUrl || `${proto}://${host}`;
+  // The redirect URI must match the browser origin. Never prefer a fixed
+  // production URL here: doing so scopes the OAuth callback and cookie to a
+  // different host whenever the user opens a preview URL.
+  const origin = getRequestOrigin(req);
 
   // Read OAuth env vars from process.env
   // IMPORTANT: Use VITE_OAUTH_PORTAL_URL and /app-auth endpoint — same as frontend getLoginUrl()

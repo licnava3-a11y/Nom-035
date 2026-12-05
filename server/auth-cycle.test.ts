@@ -32,9 +32,10 @@ describe("ENV.appPublicUrl", () => {
 describe("buildRegisteredRedirectUri en oauth.ts", () => {
   it("debe reconstruir el redirectUri desde los headers del proxy", () => {
     const oauthContent = readFileSync(join(ROOT, "server/_core/oauth.ts"), "utf-8");
+    const originFunction = oauthContent.match(/function getRequestOrigin[\s\S]*?\n\}/)?.[0] ?? "";
     const redirectFunction = oauthContent.match(/function buildRegisteredRedirectUri[\s\S]*?\n\}/)?.[0] ?? "";
-    expect(redirectFunction).toContain("x-forwarded-proto");
-    expect(redirectFunction).toContain("x-forwarded-host");
+    expect(originFunction).toContain("x-forwarded-proto");
+    expect(originFunction).toContain("x-forwarded-host");
     expect(redirectFunction).toContain("/api/oauth/callback");
   });
 
@@ -42,7 +43,28 @@ describe("buildRegisteredRedirectUri en oauth.ts", () => {
     const oauthContent = readFileSync(join(ROOT, "server/_core/oauth.ts"), "utf-8");
     const redirectFunction = oauthContent.match(/function buildRegisteredRedirectUri[\s\S]*?\n\}/)?.[0] ?? "";
     expect(redirectFunction).not.toContain("ENV.appPublicUrl");
-    expect(redirectFunction).toContain('req.get("host")');
+    expect(redirectFunction).toContain("getRequestOrigin(req)");
+  });
+});
+
+// ─── Test 2b: ambos iniciadores deben conservar el origen solicitado ─────────
+describe("Origen del flujo OAuth", () => {
+  it("comparte el origen derivado de los headers para callback e inicio", () => {
+    const oauthContent = readFileSync(join(ROOT, "server/_core/oauth.ts"), "utf-8");
+    const loginHandler = oauthContent.match(/function handleOAuthLogin[\s\S]*?\n\}/)?.[0] ?? "";
+
+    expect(loginHandler).toContain("getRequestOrigin(req)");
+    expect(loginHandler).not.toContain("APP_PUBLIC_URL");
+  });
+});
+
+// ─── Test 2c: el grafo natural evita ciclos de inicialización entre vendors ───
+describe("Integridad del runtime React en producción", () => {
+  it("no fuerza chunks de proveedores que alteren el orden de evaluación", () => {
+    const viteContent = readFileSync(join(ROOT, "vite.config.ts"), "utf-8");
+
+    expect(viteContent).not.toMatch(/manualChunks\s*\(/);
+    expect(viteContent).toContain("preserving the natural dependency graph");
   });
 });
 
