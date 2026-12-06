@@ -1,5 +1,4 @@
 import { useAuth } from "@/_core/hooks/useAuth";
-import { TermsAcceptanceModal } from "@/components/TermsAcceptanceModal";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -351,18 +350,6 @@ export default function DashboardLayout({
   const { loading, user, isUnauthenticated, logout } = useAuth();
   const { isConnected, lastAlert, requestNotificationPermission } = useWebSocket();
   const [location] = useLocation();
-  const [termsAccepted, setTermsAccepted] = useState<boolean | null>(null);
-
-  // Verificar si el usuario ya aceptó los términos
-  const { data: termsStatus } = trpc.terms.hasAccepted.useQuery(undefined, {
-    enabled: !!user,
-  });
-
-  useEffect(() => {
-    if (termsStatus !== undefined) {
-      setTermsAccepted(termsStatus.accepted);
-    }
-  }, [termsStatus]);
 
   // Solicitar permiso para notificaciones al montar
   useEffect(() => {
@@ -420,14 +407,8 @@ export default function DashboardLayout({
     );
   }
 
-  const showTermsModal = !!user && termsStatus !== undefined && !termsStatus?.accepted;
-
   return (
     <>
-      <TermsAcceptanceModal
-        open={showTermsModal}
-        onAccepted={() => setTermsAccepted(true)}
-      />
       <SidebarProvider
         style={
           {
@@ -883,7 +864,8 @@ function DashboardLayoutContent({
             </div>
           </div>
         )}
-        <main className="flex-1 p-4">{children}</main>
+        {/* Keep wide module content from enlarging the mobile layout viewport. */}
+        <main className="min-w-0 flex-1 overflow-x-auto p-4 md:overflow-visible">{children}</main>
         <footer className="border-t bg-muted/30 px-6 py-3">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
             <div className="flex items-center gap-1">

@@ -1,0 +1,55 @@
+{
+  "stats": {
+    "startTime": "2026-12-06T09:09:06.991Z",
+    "duration": 1057288.62,
+    "expected": 168,
+    "skipped": 0,
+    "unexpected": 12,
+    "flaky": 0
+  },
+  "total": 180,
+  "byProject": {
+    "chromium": {
+      "expected": 28,
+      "unexpected": 2
+    },
+    "firefox": {
+      "expected": 28,
+      "unexpected": 2
+    },
+    "webkit": {
+      "expected": 28,
+      "unexpected": 2
+    },
+    "mobile-chrome": {
+      "expected": 28,
+      "unexpected": 2
+    },
+    "mobile-safari": {
+      "expected": 28,
+      "unexpected": 2
+    },
+    "tablet": {
+      "expected": 28,
+      "unexpected": 2
+    }
+  },
+  "realAuthenticationAttachments": 180,
+  "globalErrors": [],
+  "failedScenarios": {
+    "Confirmación antes de eliminar departamento": 6,
+    "Confirmar eliminación ejecuta la acción": 6
+  },
+  "archive": "/home/ubuntu/nom035-e2e-third-2026-12-06",
+  "cleanup": [
+    "network_namespace=loopback-only",
+    "database_and_server_listeners_absent=true",
+    "temporary_datadir_removed=true",
+    "exit=1"
+  ],
+  "runnerCleanup": [
+    "server_process_group_cleaned=true",
+    "worktree_removed=true",
+    "exit=1"
+  ]
+}

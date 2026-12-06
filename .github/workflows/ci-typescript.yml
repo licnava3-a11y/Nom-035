@@ -6,6 +6,11 @@ on:
   push:
     branches: [main, develop]
 
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
 jobs:
   typescript-check:
     name: TypeScript Validation
@@ -16,48 +21,73 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        # Usa la versión exacta definida en package.json para evitar conflictos.
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'pnpm'
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 8
+          node-version: "22"
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Run TypeScript compiler
-        run: pnpm exec tsc --noEmit
         continue-on-error: true
         id: tsc
+        shell: bash
+        run: |
+          TSC_LOG="$RUNNER_TEMP/typescript-check.log"
+          TSC_EXIT_CODE=0
+          pnpm exec tsc --noEmit > "$TSC_LOG" 2>&1 || TSC_EXIT_CODE=$?
+          cat "$TSC_LOG"
+          printf 'exit_code=%s\n' "$TSC_EXIT_CODE" >> "$GITHUB_OUTPUT"
+          exit "$TSC_EXIT_CODE"
 
       - name: Count TypeScript errors
         id: count-errors
+        if: always() && steps.tsc.outputs.exit_code != ''
+        shell: bash
         run: |
-          ERROR_COUNT=$(pnpm exec tsc --noEmit 2>&1 | grep -c "error TS" || echo "0")
-          echo "error_count=$ERROR_COUNT" >> $GITHUB_OUTPUT
+          ERROR_COUNT=$(awk '/error TS/ { count++ } END { print count+0 }' "$RUNNER_TEMP/typescript-check.log")
+          printf 'error_count=%s\n' "$ERROR_COUNT" >> "$GITHUB_OUTPUT"
           echo "TypeScript errors found: $ERROR_COUNT"
 
       - name: Comment PR with TypeScript results
         if: github.event_name == 'pull_request' && always()
         uses: actions/github-script@v7
+        env:
+          TS_ERROR_COUNT: ${{ steps.count-errors.outputs.error_count }}
+          TS_COMPILER_OUTCOME: ${{ steps.tsc.outcome }}
+          TS_COMPILER_EXIT_CODE: ${{ steps.tsc.outputs.exit_code }}
+          TS_COUNT_OUTCOME: ${{ steps.count-errors.outcome }}
         with:
           script: |
-            const errorCount = '${{ steps.count-errors.outputs.error_count }}';
+            const errorCount = process.env.TS_ERROR_COUNT || '';
+            const compilerOutcome = process.env.TS_COMPILER_OUTCOME || '';
+            const compilerExitCode = process.env.TS_COMPILER_EXIT_CODE || '';
+            const countOutcome = process.env.TS_COUNT_OUTCOME || '';
             let message = '## 📝 TypeScript Check Results\n\n';
-            
-            if (errorCount === '0') {
+
+            if (compilerOutcome !== 'success' || compilerExitCode !== '0') {
+              message += 'TypeScript compiler failed or did not run successfully.\n\n';
+              message += `Compiler step: ${compilerOutcome || 'not run'}; exit code: ${compilerExitCode || 'unavailable'}.\n`;
+              if (/^\d+$/.test(errorCount)) {
+                message += `TypeScript errors counted: ${errorCount}. This count alone does not establish compiler success.\n`;
+              }
+              message += 'Inspect the compiler and setup logs, including memory or dependency failures. Validation has not passed.\n';
+            } else if (countOutcome !== 'success' || !/^\d+$/.test(errorCount)) {
+              message += 'TypeScript error count is unavailable or invalid. Validation has not passed; inspect the workflow logs.\n';
+            } else if (errorCount === '0') {
               message += '✅ No TypeScript errors found!\n';
             } else {
               message += `⚠️ Found ${errorCount} TypeScript errors\n\n`;
               message += '**Action Required**: Please fix TypeScript errors before merging.\n';
               message += 'Run `pnpm exec tsc --noEmit` locally to see detailed error messages.\n';
             }
-            
+
             github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
@@ -66,7 +96,7 @@ jobs:
             });
 
       - name: Fail if TypeScript errors found
-        if: steps.count-errors.outputs.error_count != '0'
+        if: always() && (steps.tsc.outcome != 'success' || steps.tsc.outputs.exit_code != '0' || steps.count-errors.outcome != 'success' || steps.count-errors.outputs.error_count != '0')
         run: |
-          echo "❌ TypeScript validation failed with ${{ steps.count-errors.outputs.error_count }} errors"
+          echo "TypeScript validation failed: compiler=${{ steps.tsc.outcome }}, exit_code=${{ steps.tsc.outputs.exit_code }}, count=${{ steps.count-errors.outputs.error_count }}, counting=${{ steps.count-errors.outcome }}"
           exit 1

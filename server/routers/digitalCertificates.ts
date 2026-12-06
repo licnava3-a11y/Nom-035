@@ -5,6 +5,8 @@ import { digitalCertificates, users } from "../../drizzle/schema.js";
 import { eq, desc, and } from "drizzle-orm";
 import { storagePut } from "../storage.js";
 import crypto from 'crypto';
+import { requirePermission } from '../permissions.js';
+import { TRPCError } from '@trpc/server';
 
 export const digitalCertificatesRouter = router({
   // Listar certificados digitales del usuario
@@ -87,8 +89,10 @@ export const digitalCertificatesRouter = router({
 
   // Eliminar certificado digital
   delete: protectedProcedure
+    .use(requirePermission('can_delete'))
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
       const db = await getDb();
       if (!db) throw new Error('Database not available');
 
@@ -111,7 +115,10 @@ export const digitalCertificatesRouter = router({
       // Eliminar de base de datos
       await db
         .delete(digitalCertificates)
-        .where(eq(digitalCertificates.id, input.id));
+        .where(and(
+          eq(digitalCertificates.id, input.id),
+          eq(digitalCertificates.userId, ctx.user.id)
+        ));
 
       return {
         success: true,

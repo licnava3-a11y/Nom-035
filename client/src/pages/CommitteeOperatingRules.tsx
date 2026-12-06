@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearch } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,9 +38,14 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { LabelWithTooltip } from "@/components/InfoTooltip";
 import { TableSkeleton } from "@/components/skeletons";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { useOperatingRulesDraft } from "@/hooks/useOperatingRulesDraft";
+import { emptyOperatingRulesForm, operatingRuleIdFromSearch, operatingRulesFormFromRule, operatingRulesPayload, validateOperatingRulesForm, type OperatingRulesForm } from "@/lib/operatingRulesForm";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 export default function CommitteeOperatingRules() {
-  const [selectedRuleId, setSelectedRuleId] = useState<number | null>(null);
+  const search = useSearch();
+  const [selectedRuleId, setSelectedRuleId] = useState<number | null>(() => operatingRuleIdFromSearch(search));
+  const { data: user } = trpc.auth.me.useQuery();
   const [showVersionHistory, setShowVersionHistory] = useState(false);
   const [showCompareDialog, setShowCompareDialog] = useState(false);
   const [showRestoreDialog, setShowRestoreDialog] = useState(false);
@@ -52,24 +58,38 @@ export default function CommitteeOperatingRules() {
   const [isEditing, setIsEditing] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
-  const [formData, setFormData] = useState({
-    version: "V1.0",
-    effectiveDate: new Date().toISOString().split("T")[0],
-    reviewDate: "",
-    nextReviewDate: "",
-    objectives: "",
-    structure: "",
-    roles: "",
-    meetingFrequency: "",
-    quorum: "",
-    decisionMaking: "",
-    communication: "",
-    caseHandling: "",
-    confidentiality: "",
-    amendments: "",
-    signatures: "",
-    changeDescription: "",
+  const [formData, setFormData] = useState(emptyOperatingRulesForm);
+  const [formBaseline, setFormBaseline] = useState(emptyOperatingRulesForm);
+  const [formOwnerId, setFormOwnerId] = useState<number | undefined>();
+  const [formRuleId, setFormRuleId] = useState<number | null>(null);
+  const [showDiscardDialog, setShowDiscardDialog] = useState(false);
+  const [draftRecovered, setDraftRecovered] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [formError, setFormError] = useState("");
+  const draft = useOperatingRulesDraft({ userId: user?.id, ruleId: formRuleId, active: isCreating || isEditing, form: formData, baseline: formBaseline, ownerId: formOwnerId });
+  const errors = validateOperatingRulesForm(formData);
+  const fieldError = (field: keyof OperatingRulesForm) => (submitAttempted || formData[field].length > 0) ? errors[field] : undefined;
+  const errorProps = (field: keyof OperatingRulesForm) => ({
+    "aria-invalid": !!fieldError(field),
+    "aria-describedby": fieldError(field) ? `${field}-error` : undefined,
+    className: fieldError(field) ? "border-red-500 focus-visible:ring-red-500" : undefined,
   });
+  const errorMessage = (field: keyof OperatingRulesForm) => fieldError(field) ? <p id={`${field}-error`} role="alert" className="text-sm text-red-600 mt-1">{fieldError(field)}</p> : null;
+
+  useEffect(() => {
+    setSelectedRuleId(operatingRuleIdFromSearch(search));
+    setShowVersionHistory(false);
+  }, [search]);
+
+  // Un cambio de sesión no debe dejar visible ni guardar un borrador de otra persona.
+  useEffect(() => {
+    if ((isCreating || isEditing) && formOwnerId !== user?.id) {
+      setIsCreating(false);
+      setIsEditing(false);
+      setFormData(emptyOperatingRulesForm());
+      setDraftRecovered(false);
+    }
+  }, [user?.id, formOwnerId, isCreating, isEditing]);
 
   // Queries
   const { data: rules, refetch: refetchRules, isLoading: isLoadingRules } = trpc.committeeOperatingRules.list.useQuery();
@@ -129,11 +149,13 @@ export default function CommitteeOperatingRules() {
         "Bases de funcionamiento creadas",
         "La nueva base de funcionamiento se ha registrado exitosamente"
       );
+      draft.clear();
       refetchRules();
       setIsCreating(false);
       resetForm();
     },
     onError: (error) => {
+      setFormError(error.message || "No se pudo crear la base de funcionamiento");
       showErrorToast(
         "Error al crear base de funcionamiento",
         error.message || "No se pudo crear la base de funcionamiento. Intenta nuevamente."
@@ -147,11 +169,14 @@ export default function CommitteeOperatingRules() {
         "Bases de funcionamiento actualizadas",
         "Los cambios se han guardado exitosamente"
       );
+      draft.clear();
+      refetchRules();
       refetchCurrentRule();
       refetchVersions();
       setIsEditing(false);
     },
     onError: (error) => {
+      setFormError(error.message || "No se pudieron guardar los cambios");
       showErrorToast(
         "Error al actualizar",
         error.message || "No se pudieron guardar los cambios. Intenta nuevamente."
@@ -217,54 +242,44 @@ export default function CommitteeOperatingRules() {
   });
 
   const resetForm = () => {
-    setFormData({
-      version: "V1.0",
-      effectiveDate: new Date().toISOString().split("T")[0],
-      reviewDate: "",
-      nextReviewDate: "",
-      objectives: "",
-      structure: "",
-      roles: "",
-      meetingFrequency: "",
-      quorum: "",
-      decisionMaking: "",
-      communication: "",
-      caseHandling: "",
-      confidentiality: "",
-      amendments: "",
-      signatures: "",
-      changeDescription: "",
-    });
+    const empty = emptyOperatingRulesForm();
+    setFormData(empty);
+    setFormBaseline(empty);
+    setFormError("");
+    setSubmitAttempted(false);
+    setDraftRecovered(false);
   };
 
-  const loadRuleData = (rule: any) => {
-    setFormData({
-      version: rule.version || "V1.0",
-      effectiveDate: rule.effectiveDate || new Date().toISOString().split("T")[0],
-      reviewDate: rule.reviewDate || "",
-      nextReviewDate: rule.nextReviewDate || "",
-      objectives: rule.objectives || "",
-      structure: rule.structure || "",
-      roles: rule.roles || "",
-      meetingFrequency: rule.meetingFrequency || "",
-      quorum: rule.quorum || "",
-      decisionMaking: rule.decisionMaking || "",
-      communication: rule.communication || "",
-      caseHandling: rule.caseHandling || "",
-      confidentiality: rule.confidentiality || "",
-      amendments: rule.amendments || "",
-      signatures: rule.signatures || "",
-      changeDescription: "",
-    });
+  const openForm = (initial: OperatingRulesForm, ruleId: number | null) => {
+    const recovered = draft.recover(ruleId);
+    setFormOwnerId(user?.id);
+    setFormRuleId(ruleId);
+    setFormBaseline(initial);
+    setFormData(recovered || initial);
+    setDraftRecovered(!!recovered);
+    setSubmitAttempted(false);
+    setFormError("");
+  };
+
+  const validateBeforeSave = () => {
+    setSubmitAttempted(true);
+    if (Object.keys(errors).length) {
+      setFormError("Revise los campos indicados antes de guardar");
+      document.getElementById(Object.keys(errors)[0])?.focus();
+      return false;
+    }
+    setFormError("");
+    return true;
   };
 
   const handleCreate = () => {
-    createMutation.mutate(formData);
+    if (!validateBeforeSave()) return;
+    createMutation.mutate(operatingRulesPayload(formData));
   };
 
   const handleUpdate = () => {
-    if (!selectedRuleId) return;
-    updateMutation.mutate({ id: selectedRuleId, ...formData });
+    if (!formRuleId || !validateBeforeSave()) return;
+    updateMutation.mutate({ id: formRuleId, ...operatingRulesPayload(formData) });
   };
 
   const handleRestore = () => {
@@ -287,7 +302,7 @@ export default function CommitteeOperatingRules() {
       key: 's',
       ctrl: true,
       callback: () => {
-        if (isEditing) {
+        if (isEditing || isCreating) {
           if (isCreating) {
             handleCreate();
           } else {
@@ -310,11 +325,8 @@ export default function CommitteeOperatingRules() {
           setShowTemplateDialog(false);
         } else if (showSearchDialog) {
           setShowSearchDialog(false);
-        } else if (isEditing) {
-          setIsEditing(false);
-          setIsCreating(false);
-          setSelectedRuleId(null);
-          resetForm();
+        } else if (isEditing || isCreating) {
+          cancelEditing();
         }
       },
       description: 'Cerrar diálogo o cancelar edición (Esc)'
@@ -325,21 +337,28 @@ export default function CommitteeOperatingRules() {
 
   const startEditing = () => {
     if (currentRule) {
-      loadRuleData(currentRule);
+      openForm(operatingRulesFormFromRule(currentRule), selectedRuleId);
       setIsEditing(true);
     }
   };
 
   const startCreating = () => {
-    resetForm();
+    openForm(emptyOperatingRulesForm(), null);
     setIsCreating(true);
     setSelectedRuleId(null);
   };
 
-  const cancelEditing = () => {
+  const discardEditing = () => {
+    draft.clear();
+    setShowDiscardDialog(false);
     setIsEditing(false);
     setIsCreating(false);
     resetForm();
+  };
+
+  const cancelEditing = () => {
+    if (draft.dirty) setShowDiscardDialog(true);
+    else discardEditing();
   };
 
   if (isCreating || isEditing) {
@@ -363,24 +382,31 @@ export default function CommitteeOperatingRules() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
+            {draftRecovered && <p role="status" className="text-sm text-muted-foreground">Borrador recuperado</p>}
+            {draft.status && <p role="status" className="text-sm text-muted-foreground">{draft.status}</p>}
+            {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <Label htmlFor="version">Versión</Label>
                 <Input
+                  {...errorProps("version")}
                   id="version"
                   value={formData.version}
                   onChange={(e) => setFormData({ ...formData, version: e.target.value })}
                   placeholder="V1.0"
                 />
+                {errorMessage("version")}
               </div>
               <div>
                 <Label htmlFor="effectiveDate">Fecha de Vigencia</Label>
                 <Input
+                  {...errorProps("effectiveDate")}
                   id="effectiveDate"
                   type="date"
                   value={formData.effectiveDate}
                   onChange={(e) => setFormData({ ...formData, effectiveDate: e.target.value })}
                 />
+                {errorMessage("effectiveDate")}
               </div>
               <div>
                 <Label htmlFor="nextReviewDate">Próxima Revisión</Label>
@@ -401,23 +427,27 @@ export default function CommitteeOperatingRules() {
                 required
               />
               <Textarea
+                {...errorProps("objectives")}
                 id="objectives"
                 value={formData.objectives}
                 onChange={(e) => setFormData({ ...formData, objectives: e.target.value })}
                 placeholder="Describa los objetivos del comité..."
                 rows={4}
               />
+              {errorMessage("objectives")}
             </div>
 
             <div>
               <Label htmlFor="structure">Estructura Organizacional</Label>
               <Textarea
+                {...errorProps("structure")}
                 id="structure"
                 value={formData.structure}
                 onChange={(e) => setFormData({ ...formData, structure: e.target.value })}
                 placeholder="Describa la integración y estructura del comité..."
                 rows={4}
               />
+              {errorMessage("structure")}
             </div>
 
             <div>
@@ -428,24 +458,28 @@ export default function CommitteeOperatingRules() {
                 required
               />
               <Textarea
+                {...errorProps("roles")}
                 id="roles"
                 value={formData.roles}
                 onChange={(e) => setFormData({ ...formData, roles: e.target.value })}
                 placeholder="Describa las funciones de cada miembro..."
                 rows={4}
               />
+              {errorMessage("roles")}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="meetingFrequency">Periodicidad de Reuniones</Label>
                 <Textarea
+                  {...errorProps("meetingFrequency")}
                   id="meetingFrequency"
                   value={formData.meetingFrequency}
                   onChange={(e) => setFormData({ ...formData, meetingFrequency: e.target.value })}
                   placeholder="Ej: Reuniones mensuales ordinarias..."
                   rows={3}
                 />
+                {errorMessage("meetingFrequency")}
               </div>
               <div>
                 <LabelWithTooltip 
@@ -455,35 +489,41 @@ export default function CommitteeOperatingRules() {
                   required
                 />
                 <Textarea
+                  {...errorProps("quorum")}
                   id="quorum"
                   value={formData.quorum}
                   onChange={(e) => setFormData({ ...formData, quorum: e.target.value })}
                   placeholder="Ej: 50% + 1 de los miembros..."
                   rows={3}
                 />
+                {errorMessage("quorum")}
               </div>
             </div>
 
             <div>
               <Label htmlFor="decisionMaking">Toma de Decisiones</Label>
               <Textarea
+                {...errorProps("decisionMaking")}
                 id="decisionMaking"
                 value={formData.decisionMaking}
                 onChange={(e) => setFormData({ ...formData, decisionMaking: e.target.value })}
                 placeholder="Describa el procedimiento de toma de decisiones..."
                 rows={3}
               />
+              {errorMessage("decisionMaking")}
             </div>
 
             <div>
               <Label htmlFor="communication">Mecanismos de Comunicación</Label>
               <Textarea
+                {...errorProps("communication")}
                 id="communication"
                 value={formData.communication}
                 onChange={(e) => setFormData({ ...formData, communication: e.target.value })}
                 placeholder="Describa los canales de comunicación interna..."
                 rows={3}
               />
+              {errorMessage("communication")}
             </div>
 
             <div>
@@ -494,12 +534,14 @@ export default function CommitteeOperatingRules() {
                 required
               />
               <Textarea
+                {...errorProps("caseHandling")}
                 id="caseHandling"
                 value={formData.caseHandling}
                 onChange={(e) => setFormData({ ...formData, caseHandling: e.target.value })}
                 placeholder="Describa el proceso de atención de casos..."
                 rows={4}
               />
+              {errorMessage("caseHandling")}
             </div>
 
             <div>
@@ -510,12 +552,14 @@ export default function CommitteeOperatingRules() {
                 required
               />
               <Textarea
+                {...errorProps("confidentiality")}
                 id="confidentiality"
                 value={formData.confidentiality}
                 onChange={(e) => setFormData({ ...formData, confidentiality: e.target.value })}
                 placeholder="Describa las políticas de confidencialidad..."
                 rows={3}
               />
+              {errorMessage("confidentiality")}
             </div>
 
             <div>
@@ -532,12 +576,14 @@ export default function CommitteeOperatingRules() {
             <div>
               <Label htmlFor="signatures">Firmas de Aprobación (JSON)</Label>
               <Textarea
+                {...errorProps("signatures")}
                 id="signatures"
                 value={formData.signatures}
                 onChange={(e) => setFormData({ ...formData, signatures: e.target.value })}
                 placeholder='[{"name": "Juan Pérez", "position": "Presidente", "date": "2024-01-15"}]'
                 rows={3}
               />
+              {errorMessage("signatures")}
             </div>
 
             {isEditing && (
@@ -564,6 +610,18 @@ export default function CommitteeOperatingRules() {
             </div>
           </CardContent>
         </Card>
+        <AlertDialog open={showDiscardDialog} onOpenChange={setShowDiscardDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>¿Descartar cambios?</AlertDialogTitle>
+              <AlertDialogDescription>Los cambios no se han guardado en la base de funcionamiento. Si los descarta, también se eliminará el borrador local.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Continuar editando</AlertDialogCancel>
+              <AlertDialogAction onClick={discardEditing}>Descartar cambios</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     );
   }

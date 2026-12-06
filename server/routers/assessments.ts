@@ -3,6 +3,8 @@ import { router, protectedProcedure } from '../_core/trpc';
 import { getDb } from '../db';
 import { assessments, courses, employees, examAnswers, examAttempts, examQuestionOptions, examQuestions, questions, users } from '../../drizzle/schema';
 import { eq, and, desc, sql, inArray } from 'drizzle-orm';
+import { TRPCError } from '@trpc/server';
+import { requireDelete } from '../permissions';
 
 export const assessmentsRouter = router({
   // Crear nueva evaluación
@@ -161,32 +163,61 @@ export const assessmentsRouter = router({
 
   // Eliminar evaluación
   delete: protectedProcedure
+    .use(requireDelete())
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input }) => {
       const db = await getDb();
       if (!db) throw new Error('Database not available');
 
-      // Eliminar preguntas y opciones asociadas (1 query en lugar de N)
-      const questions = await db
-        .select({ id: examQuestions.id })
-        .from(examQuestions)
-        .where(eq(examQuestions.assessmentId, input.id));
+      return db.transaction(async (tx) => {
+        // Lock the parent before inspecting children so a concurrent attempt
+        // cannot be inserted between the history check and deletion.
+        const [assessment] = await tx
+          .select({ id: assessments.id })
+          .from(assessments)
+          .where(eq(assessments.id, input.id))
+          .limit(1)
+          .for('update');
 
-      if (questions.length > 0) {
-        await db
-          .delete(examQuestionOptions)
-          .where(inArray(examQuestionOptions.questionId, questions.map(q => q.id)));
-      }
+        if (!assessment) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Evaluación no encontrada' });
+        }
 
-      await db
-        .delete(examQuestions)
-        .where(eq(examQuestions.assessmentId, input.id));
+        // Preserve attempts, answers and results; no new destructive cascade.
+        const [attempt] = await tx
+          .select({ id: examAttempts.id })
+          .from(examAttempts)
+          .where(eq(examAttempts.assessmentId, input.id))
+          .limit(1);
 
-      await db
-        .delete(assessments)
-        .where(eq(assessments.id, input.id));
+        if (attempt) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: 'La evaluación tiene intentos, respuestas o resultados. Archívala para conservar el historial.',
+          });
+        }
 
-      return { success: true };
+        const questions = await tx
+          .select({ id: examQuestions.id })
+          .from(examQuestions)
+          .where(eq(examQuestions.assessmentId, input.id));
+
+        if (questions.length > 0) {
+          await tx
+            .delete(examQuestionOptions)
+            .where(inArray(examQuestionOptions.questionId, questions.map(q => q.id)));
+        }
+
+        await tx
+          .delete(examQuestions)
+          .where(eq(examQuestions.assessmentId, input.id));
+
+        await tx
+          .delete(assessments)
+          .where(eq(assessments.id, input.id));
+
+        return { success: true };
+      });
     }),
 
   // Agregar pregunta a evaluación

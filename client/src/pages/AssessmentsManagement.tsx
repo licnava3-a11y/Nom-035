@@ -11,9 +11,12 @@ import { Badge } from '@/components/ui/badge';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Plus, Edit, Trash2, FileText, CheckCircle, XCircle, Archive } from 'lucide-react';
 import { useLocation } from 'wouter';
+import { usePermissions } from '@/hooks/usePermissions';
+import { toast } from 'sonner';
 
 export default function AssessmentsManagement() {
   const [, setLocation] = useLocation();
+  const { canDelete } = usePermissions();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<'draft' | 'active' | 'archived' | undefined>();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -48,7 +51,9 @@ export default function AssessmentsManagement() {
   const deleteMutation = trpc.assessments.delete.useMutation({
     onSuccess: () => {
       refetch();
+      toast.success('Evaluación eliminada');
     },
+    onError: (error) => toast.error(error.message),
   });
 
   const updateStatusMutation = trpc.assessments.update.useMutation({
@@ -76,12 +81,18 @@ export default function AssessmentsManagement() {
   };
 
   const handleDelete = (id: number) => {
+    if (!canDelete || deleteMutation.isPending) return;
     setAssessmentToDelete(id);
     setDeleteConfirmOpen(true);
   };
 
+  const handleDeleteOpenChange = (open: boolean) => {
+    setDeleteConfirmOpen(open);
+    if (!open) setAssessmentToDelete(null);
+  };
+
   const confirmDelete = () => {
-    if (assessmentToDelete) {
+    if (canDelete && assessmentToDelete !== null && !deleteMutation.isPending) {
       deleteMutation.mutate({ id: assessmentToDelete });
     }
   };
@@ -185,14 +196,18 @@ export default function AssessmentsManagement() {
                       <Edit className="mr-2 h-4 w-4" />
                       Editar
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDelete(assessment.id)}
-                    >
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      Eliminar
-                    </Button>
+                    {canDelete && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-label={`Eliminar evaluación ${assessment.title}`}
+                        disabled={deleteMutation.isPending}
+                        onClick={() => handleDelete(assessment.id)}
+                      >
+                        <Trash2 aria-hidden="true" className="mr-2 h-4 w-4" />
+                        Eliminar
+                      </Button>
+                    )}
                   </div>
                 </div>
               </CardHeader>
@@ -425,12 +440,12 @@ export default function AssessmentsManagement() {
 
       {/* Confirm Dialog para Eliminar */}
       <ConfirmDialog
-        open={deleteConfirmOpen}
-        onOpenChange={setDeleteConfirmOpen}
+        open={canDelete && deleteConfirmOpen}
+        onOpenChange={handleDeleteOpenChange}
         onConfirm={confirmDelete}
         title="¿Eliminar evaluación?"
-        description="Esta acción no se puede deshacer. La evaluación será eliminada permanentemente."
-        impactMessage="Se eliminarán todas las preguntas, respuestas y resultados de esta evaluación"
+        description="Esta acción no se puede deshacer. Solo se pueden eliminar evaluaciones sin intentos. Si hay respuestas o resultados, archiva la evaluación para conservar el historial."
+        impactMessage="Se eliminarán todas las preguntas, respuestas y resultados de esta evaluación solo si no existe historial de intentos. Si existe, no se eliminará ningún dato."
         variant="destructive"
         confirmText="Eliminar"
       />

@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-06T07:55:15.700Z",
+  "anonymousAuthMe": null,
+  "invalidLoginStatus": 401,
+  "loginStatus": 200,
+  "setCookieEmitted": true,
+  "cookieRetained": true,
+  "httpOnly": true,
+  "authMeStatus": 200,
+  "syntheticUserId": 1,
+  "role": "admin",
+  "identityMatches": true,
+  "syntheticTermsAccepted": true,
+  "logoutStatus": 200,
+  "authMeAfterLogout": null
+}

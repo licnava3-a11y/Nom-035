@@ -1,83 +1,88 @@
 /**
- * Configuración de Rate Limiting para protección contra ataques DoS y spam
- * Implementa límites diferenciados por tipo de endpoint
+ * Configuración de rate limiting para protección contra ataques DoS y spam.
+ * Los límites compartidos de API permiten la navegación normal del dashboard.
  */
 
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import type { Request, Response } from "express";
 import { logStructured } from "./logger";
 
+/** Clave por IP con el manejo oficial de subredes IPv6; no depende de tokens del cliente. */
+const generateKey = (req: Request): string => ipKeyGenerator(req.ip ?? "");
+
+const isDevelopment = () => process.env.NODE_ENV === "development";
+
 /**
- * Helper para generar key de rate limit compatible con IPv4 e IPv6
- * Usa ipKeyGenerator oficial para manejar correctamente IPv6
+ * El montaje global también precede a los assets y al health check.
+ * Excluirlos evita que cargar la aplicación agote el presupuesto de la API
+ * y mantiene salud disponible incluso si una IP ha alcanzado su límite.
  */
-const generateKey = (req: Request): string => {
-  return ipKeyGenerator(req.ip ?? '');
+const skipGlobalRequest = (req: Request): boolean => {
+  if (isDevelopment()) return true;
+  const path = req.originalUrl.split("?")[0].toLowerCase();
+  const isApi = path === "/api" || path.startsWith("/api/");
+  const isHealth = path === "/api/health" || path === "/api/health/";
+  return !isApi || isHealth;
+};
+
+/** Usar el mismo tiempo restante que Retry-After, no una espera fija que ya haya transcurrido. */
+const sendRateLimitResponse = (res: Response, error: string, windowSeconds: number) => {
+  const headerSeconds = Number(res.getHeader("Retry-After"));
+  const retryAfter = Number.isFinite(headerSeconds) && headerSeconds > 0
+    ? Math.ceil(headerSeconds)
+    : windowSeconds;
+  res.status(429).json({ error, retryAfter });
 };
 
 /**
- * Rate limiter global para todas las rutas
- * Límite: 100 requests por 15 minutos por IP
- * NOTA: Desactivado en desarrollo para evitar bloqueos durante pruebas
+ * Límite global: 300 solicitudes por minuto por IP, solamente rutas /api.
+ * Assets, navegación HTML y /api/health no consumen este contador.
+ * Desactivado exclusivamente en desarrollo.
  */
 export const globalLimiter = rateLimit({
-  skip: () => process.env.NODE_ENV === 'development',
-  windowMs: 15 * 60 * 1000, // 15 minutos
-  max: 100, // Límite de 100 requests por ventana
+  skip: skipGlobalRequest,
+  windowMs: 60 * 1000,
+  max: 300,
   message: {
-    error: "Demasiadas solicitudes desde esta IP, por favor intenta nuevamente en 15 minutos.",
-    retryAfter: 900, // segundos
+    error: "Demasiadas solicitudes desde esta IP, por favor intenta nuevamente en 1 minuto.",
+    retryAfter: 60,
   },
-  standardHeaders: true, // Retorna info de rate limit en headers `RateLimit-*`
-  legacyHeaders: false, // Deshabilita headers `X-RateLimit-*`
-  // Función para generar key por IP (compatible con IPv4 e IPv6)
+  standardHeaders: true,
+  legacyHeaders: false,
   keyGenerator: generateKey,
-  // Handler para cuando se excede el límite
-  handler: (req: Request, res: Response) => {
-    res.status(429).json({
-      error: "Demasiadas solicitudes desde esta IP, por favor intenta nuevamente en 15 minutos.",
-      retryAfter: 900,
-    });
+  handler: (_req: Request, res: Response) => {
+    sendRateLimitResponse(res, "Demasiadas solicitudes desde esta IP, por favor intenta nuevamente en 1 minuto.", 60);
   },
 });
 
 /**
- * Rate limiter estricto para endpoints de autenticación
- * Límite: 5 requests por 15 minutos por IP
- * Previene ataques de fuerza bruta en login/registro
- * NOTA: Desactivado en desarrollo para evitar bloqueos durante pruebas
+ * Autenticación: 30 intentos fallidos por 15 minutos por IP.
+ * Las respuestas exitosas (incluidos redirects OAuth) se descuentan.
+ * Desactivado exclusivamente en desarrollo, nunca en producción.
  */
 export const authLimiter = rateLimit({
-  skip: () => process.env.NODE_ENV === 'development',
-  windowMs: 15 * 60 * 1000, // 15 minutos
-  max: 30, // 30 intentos por ventana — suficiente para OAuth callbacks legítimos (era 5, demasiado restrictivo)
+  skip: isDevelopment,
+  windowMs: 15 * 60 * 1000,
+  max: 30,
   message: {
     error: "Demasiados intentos de autenticación desde esta IP, por favor intenta nuevamente en 15 minutos.",
     retryAfter: 900,
   },
   standardHeaders: true,
   legacyHeaders: false,
-  skipSuccessfulRequests: true, // No contar requests exitosos
+  skipSuccessfulRequests: true,
   keyGenerator: generateKey,
-  handler: (req: Request, res: Response) => {
+  handler: (_req: Request, res: Response) => {
     logStructured("warn", "rate_limit_exceeded", { scope: "auth" });
-    res.status(429).json({
-      error: "Demasiados intentos de autenticación. Por favor intenta nuevamente en 15 minutos.",
-      retryAfter: 900,
-    });
+    sendRateLimitResponse(res, "Demasiados intentos de autenticación. Por favor intenta nuevamente en 15 minutos.", 900);
   },
 });
 
-/**
- * Rate limiter para formularios de contacto y públicos
- * Límite: 3 requests por hora por IP
- * Previene spam en formularios públicos
- * NOTA: Desactivado en desarrollo para evitar bloqueos durante pruebas
- */
+/** Contacto: 3 envíos por hora por IP; protección estricta contra spam intacta. */
 export const contactFormLimiter = rateLimit({
-  skip: () => process.env.NODE_ENV === 'development',
-  windowMs: 60 * 60 * 1000, // 1 hora
-  max: 3, // Límite de 3 envíos por hora
+  skip: isDevelopment,
+  windowMs: 60 * 60 * 1000,
+  max: 3,
   message: {
     error: "Has enviado demasiados mensajes. Por favor intenta nuevamente en 1 hora.",
     retryAfter: 3600,
@@ -85,51 +90,39 @@ export const contactFormLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: generateKey,
-  handler: (req: Request, res: Response) => {
+  handler: (_req: Request, res: Response) => {
     logStructured("warn", "rate_limit_exceeded", { scope: "contact_form" });
-    res.status(429).json({
-      error: "Has enviado demasiados mensajes. Por favor intenta nuevamente en 1 hora.",
-      retryAfter: 3600,
-    });
+    sendRateLimitResponse(res, "Has enviado demasiados mensajes. Por favor intenta nuevamente en 1 hora.", 3600);
   },
 });
 
 /**
- * Rate limiter para endpoints de API sensibles
- * Límite: 20 requests por 5 minutos por IP
- * Protege endpoints que realizan operaciones costosas
- * NOTA: Desactivado en desarrollo para evitar bloqueos durante pruebas
+ * API/tRPC: 120 solicitudes por minuto por IP.
+ * auth.me permanece protegido y comparte este presupuesto con el dashboard.
+ * Desactivado exclusivamente en desarrollo.
  */
 export const apiLimiter = rateLimit({
-  skip: () => process.env.NODE_ENV === 'development',
-  windowMs: 5 * 60 * 1000, // 5 minutos
-  max: 20, // Límite de 20 requests por ventana
+  skip: isDevelopment,
+  windowMs: 60 * 1000,
+  max: 120,
   message: {
-    error: "Demasiadas solicitudes a este endpoint. Por favor intenta nuevamente en 5 minutos.",
-    retryAfter: 300,
+    error: "Demasiadas solicitudes a la API. Por favor intenta nuevamente en 1 minuto.",
+    retryAfter: 60,
   },
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: generateKey,
   handler: (req: Request, res: Response) => {
     logStructured("warn", "rate_limit_exceeded", { scope: "api", path: req.path });
-    res.status(429).json({
-      error: "Demasiadas solicitudes a este endpoint. Por favor intenta nuevamente en 5 minutos.",
-      retryAfter: 300,
-    });
+    sendRateLimitResponse(res, "Demasiadas solicitudes a la API. Por favor intenta nuevamente en 1 minuto.", 60);
   },
 });
 
-/**
- * Rate limiter para exportaciones y reportes
- * Límite: 10 requests por 10 minutos por IP
- * Previene abuso de endpoints que generan PDFs/Excel
- * NOTA: Desactivado en desarrollo para evitar bloqueos durante pruebas
- */
+/** Exportaciones: 10 solicitudes por 10 minutos por IP; protección estricta intacta. */
 export const exportLimiter = rateLimit({
-  skip: () => process.env.NODE_ENV === 'development',
-  windowMs: 10 * 60 * 1000, // 10 minutos
-  max: 10, // Límite de 10 exportaciones por ventana
+  skip: isDevelopment,
+  windowMs: 10 * 60 * 1000,
+  max: 10,
   message: {
     error: "Demasiadas exportaciones solicitadas. Por favor intenta nuevamente en 10 minutos.",
     retryAfter: 600,
@@ -137,11 +130,8 @@ export const exportLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: generateKey,
-  handler: (req: Request, res: Response) => {
+  handler: (_req: Request, res: Response) => {
     logStructured("warn", "rate_limit_exceeded", { scope: "export" });
-    res.status(429).json({
-      error: "Demasiadas exportaciones solicitadas. Por favor intenta nuevamente en 10 minutos.",
-      retryAfter: 600,
-    });
+    sendRateLimitResponse(res, "Demasiadas exportaciones solicitadas. Por favor intenta nuevamente en 10 minutos.", 600);
   },
 });

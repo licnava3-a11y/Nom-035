@@ -1458,11 +1458,10 @@ export const committeeOperatingRulesRouter = router({
         // Construir condiciones de filtro
         const conditions = [
           or(
-            like((committeeOperatingRules as any).title as any, searchPattern),
+            like(committeeOperatingRules.version, searchPattern),
             like(committeeOperatingRules.objectives, searchPattern),
             like(committeeOperatingRules.structure, searchPattern),
-            like(committeeOperatingRules.roles, searchPattern),
-            like((committeeOperatingRules as any).members, searchPattern)
+            like(committeeOperatingRules.roles, searchPattern)
           )
         ];
         
@@ -1487,7 +1486,6 @@ export const committeeOperatingRulesRouter = router({
             objectives: committeeOperatingRules.objectives,
             structure: committeeOperatingRules.structure,
             roles: committeeOperatingRules.roles,
-            // members field removed
             createdAt: committeeOperatingRules.createdAt,
             updatedAt: committeeOperatingRules.updatedAt,
           })
@@ -1500,42 +1498,34 @@ export const committeeOperatingRulesRouter = router({
           let relevance = 0;
           const lowerQuery = query.toLowerCase();
           
-          if ((result as any).title?.toLowerCase().includes(lowerQuery)) relevance += 10;
+          if (result.version.toLowerCase().includes(lowerQuery)) relevance += 10;
           if (result.objectives?.toLowerCase().includes(lowerQuery)) relevance += 5;
           if (result.structure?.toLowerCase().includes(lowerQuery)) relevance += 3;
           if (result.roles?.toLowerCase().includes(lowerQuery)) relevance += 3;
-          if ((result as any).members?.toLowerCase().includes(lowerQuery)) relevance += 2;
 
-          // Extraer fragmento de contexto
-          let snippet = "";
-          if ((result as any).title?.toLowerCase().includes(lowerQuery)) {
-            snippet = (result as any).title;
-          } else if (result.objectives?.toLowerCase().includes(lowerQuery)) {
-            const index = result.objectives.toLowerCase().indexOf(lowerQuery);
+          // Mantener el fragmento usado por la búsqueda avanzada y proporcionar
+          // title/description estables para la búsqueda global, sin columnas ficticias.
+          const content = [result.objectives, result.structure, result.roles]
+            .find(text => text.toLowerCase().includes(lowerQuery));
+          let snippet = result.objectives;
+          if (content) {
+            const index = content.toLowerCase().indexOf(lowerQuery);
             const start = Math.max(0, index - 50);
-            const end = Math.min(result.objectives.length, index + query.length + 50);
-            snippet = (start > 0 ? "..." : "") + result.objectives.substring(start, end) + (end < result.objectives.length ? "..." : "");
-          } else if (result.structure?.toLowerCase().includes(lowerQuery)) {
-            const index = result.structure.toLowerCase().indexOf(lowerQuery);
-            const start = Math.max(0, index - 50);
-            const end = Math.min(result.structure.length, index + query.length + 50);
-            snippet = (start > 0 ? "..." : "") + result.structure.substring(start, end) + (end < result.structure.length ? "..." : "");
-          } else if (result.roles?.toLowerCase().includes(lowerQuery)) {
-            const index = result.roles.toLowerCase().indexOf(lowerQuery);
-            const start = Math.max(0, index - 50);
-            const end = Math.min(result.roles.length, index + query.length + 50);
-            snippet = (start > 0 ? "..." : "") + result.roles.substring(start, end) + (end < result.roles.length ? "..." : "");
+            const end = Math.min(content.length, index + query.length + 50);
+            snippet = (start > 0 ? "..." : "") + content.substring(start, end) + (end < content.length ? "..." : "");
           }
 
           return {
             ...result,
+            title: `Bases de Funcionamiento - ${result.version}`,
+            description: snippet || "Sin descripción",
             relevance,
             snippet,
           };
         });
 
         // Ordenar por relevancia
-        resultsWithRelevance.sort((a: any, b: any) => b.relevance - a.relevance);
+        resultsWithRelevance.sort((a, b) => b.relevance - a.relevance);
 
         // Paginar
         const total = resultsWithRelevance.length;

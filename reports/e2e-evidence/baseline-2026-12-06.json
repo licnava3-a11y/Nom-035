@@ -1,0 +1,101 @@
+{
+  "stats": {
+    "startTime": "2026-12-06T07:55:17.172Z",
+    "duration": 1779663.07,
+    "expected": 47,
+    "skipped": 0,
+    "unexpected": 133,
+    "flaky": 0
+  },
+  "total": 180,
+  "byProject": {
+    "chromium": {
+      "expected": 8,
+      "unexpected": 22,
+      "skipped": 0,
+      "other": 0
+    },
+    "firefox": {
+      "expected": 8,
+      "unexpected": 22,
+      "skipped": 0,
+      "other": 0
+    },
+    "webkit": {
+      "expected": 8,
+      "unexpected": 22,
+      "skipped": 0,
+      "other": 0
+    },
+    "mobile-chrome": {
+      "expected": 8,
+      "unexpected": 22,
+      "skipped": 0,
+      "other": 0
+    },
+    "mobile-safari": {
+      "expected": 7,
+      "unexpected": 23,
+      "skipped": 0,
+      "other": 0
+    },
+    "tablet": {
+      "expected": 8,
+      "unexpected": 22,
+      "skipped": 0,
+      "other": 0
+    }
+  },
+  "realAuthenticationAttachments": 180,
+  "reportErrors": 0,
+  "topErrors": [
+    [
+      "Error: expect(locator).toBeVisible() failed | Locator: locator('[data-slot=\"card\"]').filter({ hasText: 'E2E Sala Confirmación' }).last() | Expected: visible | Timeout: 5000ms",
+      30
+    ],
+    [
+      "Error: committeeOperatingRules.searchOperatingRules: respuesta HTTP real | expect(received).toBe(expected) // Object.is equality | Expected: true | Received: false",
+      12
+    ],
+    [
+      "Error: expect(locator).toBeVisible() failed | Locator: getByRole('dialog', { name: 'Búsqueda Global' }).getByText('No se encontraron resultados para \"xyzabc123notfound\"', { exact: true }) | Expected: visible | Timeout: 5000ms",
+      6
+    ],
+    [
+      "Error: expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+      6
+    ],
+    [
+      "Error: expect(locator).toHaveCount(expected) failed | Locator:  locator('[data-slot=\"card\"]').filter({ has: locator('[data-slot=\"card-title\"]').getByText('E2E Evaluación Confirmación', { exact: true }) }).locator('button:has(svg.lucide-trash-2)') | Expected: 1 | Received: 0",
+      6
+    ],
+    [
+      "Error: expect(locator).toBeVisible() failed | Locator: getByRole('row').filter({ has: getByRole('cell', { name: 'E2E-GASTO-CONF', exact: true }) }) | Expected: visible | Timeout: 5000ms",
+      6
+    ],
+    [
+      "Error: expect(locator).toHaveCount(expected) failed | Locator:  getByRole('row').filter({ has: getByRole('cell', { name: 'E2E Certificado Confirmación', exact: true }) }).locator('button:has(svg.lucide-trash-2)') | Expected: 1 | Received: 0",
+      6
+    ],
+    [
+      "Error: expect(locator).toBeVisible() failed | Locator: locator('[data-slot=\"card\"]').filter({ hasText: 'E2E Sala Eliminación' }).last() | Expected: visible | Timeout: 5000ms",
+      6
+    ],
+    [
+      "Error: expect(locator).toBeVisible() failed | Locator: locator('[data-slot=\"card\"]').filter({ has: locator('[data-slot=\"card-title\"]').getByText('Bases de Funcionamiento - E2E-PEND', { exact: true }) }).last() | Expected: visible | Timeout: 5000ms",
+      6
+    ],
+    [
+      "Error: La API debe devolver los casos sembrados, no arrays vacíos | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+      6
+    ],
+    [
+      "Error: expect(received).toBe(expected) // Object.is equality | Expected: true | Received: false",
+      6
+    ],
+    [
+      "Error: Chart.js debe tener etiquetas y datos reales no vacíos | expect(received).toBe(expected) // Object.is equality | Expected: true | Received: false",
+      6
+    ]
+  ]
+}

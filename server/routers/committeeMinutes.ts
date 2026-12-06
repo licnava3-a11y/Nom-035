@@ -2,8 +2,59 @@ import { z } from "zod";
 import { router, protectedProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import { requirePermission, requireDelete } from "../permissions";
-import { committeeMinuteAgendaItems, committeeMinuteAgreements, committeeMinuteAttendees, committeeMinuteHistory, committeeMinutes, signatures } from "../../drizzle/schema";
+import { committeeMinuteAgendaItems, committeeMinuteAgreements, committeeMinuteAttendees, committeeMinuteHistory, committeeMinutes, type InsertCommitteeMinute } from "../../drizzle/schema";
 import { eq, desc, and, like } from "drizzle-orm";
+
+const meetingType = z.enum(['ordinaria', 'extraordinaria', 'urgente', 'seguimiento']);
+const sessionNumber = z.string().regex(/^\d+$/, 'El número de sesión debe ser numérico')
+  .refine(value => Number.isSafeInteger(Number(value)) && Number(value) > 0 && Number(value) <= 2147483647);
+const meetingDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine(value => !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value, 'Fecha inválida');
+const attendeeInput = z.object({
+  id: z.number().int().positive().optional(),
+  nombre: z.string(), cargo: z.string(), rolComite: z.string(),
+  asistencia: z.enum(['presente', 'ausente', 'justificado']),
+  signatureUrl: z.string().optional(),
+});
+const agendaInput = z.object({
+  id: z.number().int().positive().optional(),
+  orden: z.number(), tema: z.string(), descripcion: z.string().optional(),
+  presenter: z.string().optional(), duration: z.number().optional(),
+});
+const agreementInput = z.object({
+  id: z.number().int().positive().optional(),
+  numero: z.string().min(1).or(z.number()), descripcion: z.string(), responsable: z.string(),
+  fechaCompromiso: meetingDate.or(z.literal('')),
+  estado: z.enum(['pendiente', 'en_proceso', 'completado', 'cancelado']).default('pendiente'),
+  priority: z.enum(['baja', 'media', 'alta', 'urgente']).optional(),
+});
+const minuteInput = z.object({
+  numeroSesion: sessionNumber,
+  tipoReunion: meetingType,
+  fecha: meetingDate,
+  hora: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  lugar: z.string().trim().min(1).max(255),
+  desarrollo: z.string().optional(), observaciones: z.string().optional(),
+  objective: z.string().optional(), results: z.string().optional(),
+  status: z.enum(['borrador', 'finalizada', 'archivada']).default('borrador'),
+  attendees: z.array(attendeeInput).default([]),
+  agendaItems: z.array(agendaInput).default([]),
+  agreements: z.array(agreementInput).default([]),
+});
+
+function snapshotObject(snapshot: unknown): Record<string, unknown> {
+  return snapshot && typeof snapshot === 'object' && !Array.isArray(snapshot)
+    ? snapshot as Record<string, unknown> : {};
+}
+
+// Narrative fields have no DB columns: preserve them in the existing history snapshot.
+function narrative(snapshot: unknown): { desarrollo: string; observaciones: string } {
+  const value = snapshotObject(snapshot);
+  return {
+    desarrollo: typeof value.desarrollo === 'string' ? value.desarrollo : '',
+    observaciones: typeof value.observaciones === 'string' ? value.observaciones : '',
+  };
+}
 
 export const committeeMinutesRouter = router({
   // Listar todas las minutas
@@ -78,10 +129,10 @@ export const committeeMinutesRouter = router({
         .select()
         .from(committeeMinuteHistory)
         .where(eq(committeeMinuteHistory.minuteId, input.id))
-        .orderBy(desc(committeeMinuteHistory.createdAt));
+        .orderBy(desc(committeeMinuteHistory.createdAt), desc(committeeMinuteHistory.id));
 
       return {
-        minute,
+        minute: { ...minute, ...narrative(history[0]?.snapshot) },
         attendees,
         agendaItems,
         agreements,
@@ -92,34 +143,7 @@ export const committeeMinutesRouter = router({
   // Crear nueva minuta
   create: protectedProcedure
     .use(requirePermission('can_create'))
-    .input(z.object({
-      numeroSesion: z.string(),
-      tipoReunion: z.string(),
-      fecha: z.string(),
-      hora: z.string(),
-      lugar: z.string(),
-      desarrollo: z.string().optional(),
-      observaciones: z.string().optional(),
-      status: z.enum(['borrador', 'finalizada', 'archivada']).default('borrador'),
-      attendees: z.array(z.object({
-        nombre: z.string(),
-        cargo: z.string(),
-        rolComite: z.string(),
-        asistencia: z.enum(['presente', 'ausente', 'justificado']),
-      })).optional().default([]),
-      agendaItems: z.array(z.object({
-        orden: z.number(),
-        tema: z.string(),
-        descripcion: z.string().optional(),
-      })).optional().default([]),
-      agreements: z.array(z.object({
-        numero: z.number(),
-        descripcion: z.string(),
-        responsable: z.string(),
-        fechaCompromiso: z.string(),
-        estado: z.enum(['pendiente', 'en_proceso', 'completado', 'cancelado']).default('pendiente'),
-      })).optional().default([]),
-    }))
+    .input(minuteInput)
     .mutation(async ({ input, ctx }) => {
       const db = await getDb();
       if (!db) throw new Error('Database not available');
@@ -133,8 +157,10 @@ export const committeeMinutesRouter = router({
           meetingDate: new Date(input.fecha),
           meetingTime: input.hora,
           meetingPlace: input.lugar,
-          meetingType: (input.tipoReunion as 'ordinaria' | 'extraordinaria' | 'urgente' | 'seguimiento') || 'ordinaria',
+          meetingType: input.tipoReunion,
           status: input.status,
+          objective: input.objective,
+          results: input.results,
           createdBy: ctx.user!.id,
         })
         .$returningId();
@@ -143,50 +169,54 @@ export const committeeMinutesRouter = router({
 
       // Insertar asistentes
       if (input.attendees.length > 0) {
-        await (db.insert(committeeMinuteAttendees) as any).values(
+        await db.insert(committeeMinuteAttendees).values(
           input.attendees.map(att => ({
             minuteId,
             name: att.nombre,
             position: att.cargo,
-            committeeRole: att.rolComite,
-            attendance: att.asistencia,
+            role: att.rolComite,
+            attended: att.asistencia === 'presente',
+            signatureUrl: att.signatureUrl,
           }))
         );
       }
 
       // Insertar orden del día
       if (input.agendaItems.length > 0) {
-        await (db.insert(committeeMinuteAgendaItems) as any).values(
+        await db.insert(committeeMinuteAgendaItems).values(
           input.agendaItems.map(item => ({
             minuteId,
             orderIndex: item.orden,
             topic: item.tema,
             description: item.descripcion || null,
+            presenter: item.presenter,
+            duration: item.duration,
           }))
         );
       }
 
       // Insertar acuerdos
       if (input.agreements.length > 0) {
-        await (db.insert(committeeMinuteAgreements) as any).values(
+        await db.insert(committeeMinuteAgreements).values(
           input.agreements.map(agr => ({
             minuteId,
             agreementNumber: agr.numero.toString(),
             description: agr.descripcion,
             responsibleName: agr.responsable,
-            commitmentDate: agr.fechaCompromiso,
+            dueDate: agr.fechaCompromiso ? new Date(agr.fechaCompromiso) : null,
             status: agr.estado,
+            priority: agr.priority,
           }))
         );
       }
 
       // Registrar en historial
-      await (db.insert(committeeMinuteHistory) as any).values({
+      await db.insert(committeeMinuteHistory).values({
         minuteId,
         version: 1,
         changeDescription: 'Creación inicial de la minuta',
         changedBy: ctx.user!.id,
-        snapshot: {},
+        snapshot: narrative(input),
       });
 
       return {
@@ -199,35 +229,12 @@ export const committeeMinutesRouter = router({
   // Actualizar minuta existente
   update: protectedProcedure
     .use(requirePermission('can_edit'))
-    .input(z.object({
-      id: z.number(),
-      numeroSesion: z.string().optional(),
-      tipoReunion: z.string().optional(),
-      fecha: z.string().optional(),
-      hora: z.string().optional(),
-      lugar: z.string().optional(),
-      desarrollo: z.string().optional(),
-      observaciones: z.string().optional(),
+    .input(minuteInput.omit({ status: true, attendees: true, agendaItems: true, agreements: true }).partial().extend({
+      id: z.number(), cambios: z.string().optional(),
       status: z.enum(['borrador', 'finalizada', 'archivada']).optional(),
-      attendees: z.array(z.object({
-        nombre: z.string(),
-        cargo: z.string(),
-        rolComite: z.string(),
-        asistencia: z.enum(['presente', 'ausente', 'justificado']),
-      })).optional(),
-      agendaItems: z.array(z.object({
-        orden: z.number(),
-        tema: z.string(),
-        descripcion: z.string().optional(),
-      })).optional(),
-      agreements: z.array(z.object({
-        numero: z.number(),
-        descripcion: z.string(),
-        responsable: z.string(),
-        fechaCompromiso: z.string(),
-        estado: z.enum(['pendiente', 'en_proceso', 'completado', 'cancelado']),
-      })).optional(),
-      cambios: z.string().optional(),
+      attendees: z.array(attendeeInput).optional(),
+      agendaItems: z.array(agendaInput).optional(),
+      agreements: z.array(agreementInput).optional(),
     }))
     .mutation(async ({ input, ctx }) => {
       const db = await getDb();
@@ -248,19 +255,20 @@ export const committeeMinutesRouter = router({
       const historyRecords = await db
         .select()
         .from(committeeMinuteHistory)
-        .where(eq(committeeMinuteHistory.minuteId, input.id));
+        .where(eq(committeeMinuteHistory.minuteId, input.id))
+        .orderBy(desc(committeeMinuteHistory.createdAt), desc(committeeMinuteHistory.id));
       
       const newVersion = historyRecords.length + 1;
 
       // Actualizar minuta principal
-      const updateData: any = {};
-      if (input.numeroSesion) updateData.numeroSesion = input.numeroSesion;
-      if (input.tipoReunion) updateData.tipoReunion = input.tipoReunion;
-      if (input.fecha) updateData.fecha = input.fecha;
-      if (input.hora) updateData.hora = input.hora;
-      if (input.lugar) updateData.lugar = input.lugar;
-      if (input.desarrollo !== undefined) updateData.desarrollo = input.desarrollo;
-      if (input.observaciones !== undefined) updateData.observaciones = input.observaciones;
+      const updateData: Partial<InsertCommitteeMinute> = {};
+      if (input.numeroSesion !== undefined) updateData.sessionNumber = Number(input.numeroSesion);
+      if (input.tipoReunion !== undefined) updateData.meetingType = input.tipoReunion;
+      if (input.fecha !== undefined) updateData.meetingDate = new Date(input.fecha);
+      if (input.hora !== undefined) updateData.meetingTime = input.hora;
+      if (input.lugar !== undefined) updateData.meetingPlace = input.lugar;
+      if (input.objective !== undefined) updateData.objective = input.objective;
+      if (input.results !== undefined) updateData.results = input.results;
       if (input.status) updateData.status = input.status;
 
       if (Object.keys(updateData).length > 0) {
@@ -270,72 +278,67 @@ export const committeeMinutesRouter = router({
           .where(eq(committeeMinutes.id, input.id));
       }
 
-      // Actualizar asistentes si se proporcionaron
-      if (input.attendees) {
-        // Eliminar asistentes existentes
-        await db
-          .delete(committeeMinuteAttendees)
+      // Keep unedited metadata (photos, signatures, user IDs, notes) when replacing rows.
+      if (input.attendees !== undefined) {
+        const existingRows = await db.select().from(committeeMinuteAttendees)
           .where(eq(committeeMinuteAttendees.minuteId, input.id));
-
-        // Insertar nuevos asistentes
-        if (input.attendees.length > 0) {
-          await (db.insert(committeeMinuteAttendees) as any).values(
-            input.attendees.map(att => ({
-              minuteId: input.id,
-              name: att.nombre,
-              position: att.cargo,
-              committeeRole: att.rolComite,
-              attendance: att.asistencia,
-            }))
-          );
-        }
+        const rows = input.attendees.map(att => {
+          const previous = existingRows.find(row => row.id === att.id);
+          if (att.id !== undefined && !previous) throw new Error('Asistente no encontrado en esta minuta');
+          return {
+            ...previous, minuteId: input.id, name: att.nombre, position: att.cargo,
+            role: att.rolComite, attended: att.asistencia === 'presente',
+            signatureUrl: att.signatureUrl ?? previous?.signatureUrl,
+          };
+        });
+        await db.delete(committeeMinuteAttendees).where(eq(committeeMinuteAttendees.minuteId, input.id));
+        if (rows.length) await db.insert(committeeMinuteAttendees).values(rows);
       }
 
-      // Actualizar orden del día si se proporcionó
-      if (input.agendaItems) {
-        await db
-          .delete(committeeMinuteAgendaItems)
+      if (input.agendaItems !== undefined) {
+        const existingRows = await db.select().from(committeeMinuteAgendaItems)
           .where(eq(committeeMinuteAgendaItems.minuteId, input.id));
-
-        if (input.agendaItems.length > 0) {
-          await (db.insert(committeeMinuteAgendaItems) as any).values(
-            input.agendaItems.map(item => ({
-              minuteId: input.id,
-              orderIndex: item.orden,
-              topic: item.tema,
-              description: item.descripcion || null,
-            }))
-          );
-        }
+        const rows = input.agendaItems.map(item => {
+          const previous = existingRows.find(row => row.id === item.id);
+          if (item.id !== undefined && !previous) throw new Error('Tema no encontrado en esta minuta');
+          return {
+            ...previous, minuteId: input.id, orderIndex: item.orden, topic: item.tema,
+            description: item.descripcion ?? null,
+            presenter: item.presenter ?? previous?.presenter,
+            duration: item.duration ?? previous?.duration,
+          };
+        });
+        await db.delete(committeeMinuteAgendaItems).where(eq(committeeMinuteAgendaItems.minuteId, input.id));
+        if (rows.length) await db.insert(committeeMinuteAgendaItems).values(rows);
       }
 
-      // Actualizar acuerdos si se proporcionaron
-      if (input.agreements) {
-        await db
-          .delete(committeeMinuteAgreements)
+      if (input.agreements !== undefined) {
+        const existingRows = await db.select().from(committeeMinuteAgreements)
           .where(eq(committeeMinuteAgreements.minuteId, input.id));
-
-        if (input.agreements.length > 0) {
-          await (db.insert(committeeMinuteAgreements) as any).values(
-            input.agreements.map(agr => ({
-              minuteId: input.id,
-              agreementNumber: agr.numero.toString(),
-              description: agr.descripcion,
-              responsibleName: agr.responsable,
-              commitmentDate: agr.fechaCompromiso,
-              status: agr.estado,
-            }))
-          );
-        }
+        const rows = input.agreements.map(agr => {
+          const previous = existingRows.find(row => row.id === agr.id);
+          if (agr.id !== undefined && !previous) throw new Error('Acuerdo no encontrado en esta minuta');
+          return {
+            ...previous, minuteId: input.id, agreementNumber: String(agr.numero),
+            description: agr.descripcion, responsibleName: agr.responsable,
+            dueDate: agr.fechaCompromiso ? new Date(agr.fechaCompromiso) : null,
+            status: agr.estado, priority: agr.priority ?? previous?.priority,
+          };
+        });
+        await db.delete(committeeMinuteAgreements).where(eq(committeeMinuteAgreements.minuteId, input.id));
+        if (rows.length) await db.insert(committeeMinuteAgreements).values(rows);
       }
 
       // Registrar en historial
-      await (db.insert(committeeMinuteHistory) as any).values({
+      await db.insert(committeeMinuteHistory).values({
         minuteId: input.id,
         version: newVersion,
         changeDescription: input.cambios || 'Actualización de la minuta',
         changedBy: ctx.user!.id,
-        snapshot: {},
+        snapshot: { ...snapshotObject(historyRecords[0]?.snapshot), ...narrative({
+          desarrollo: input.desarrollo ?? narrative(historyRecords[0]?.snapshot).desarrollo,
+          observaciones: input.observaciones ?? narrative(historyRecords[0]?.snapshot).observaciones,
+        }) },
       });
 
       return {
@@ -394,23 +397,24 @@ export const committeeMinutesRouter = router({
 
       await db
         .update(committeeMinutes)
-        .set({ status: 'finalizada' } as any)
+        .set({ status: 'finalizada' })
         .where(eq(committeeMinutes.id, input.id));
 
       // Registrar en historial
       const historyRecords = await db
         .select()
         .from(committeeMinuteHistory)
-        .where(eq(committeeMinuteHistory.minuteId, input.id));
+        .where(eq(committeeMinuteHistory.minuteId, input.id))
+        .orderBy(desc(committeeMinuteHistory.createdAt), desc(committeeMinuteHistory.id));
       
       const newVersion = historyRecords.length + 1;
 
-      await (db.insert(committeeMinuteHistory) as any).values({
+      await db.insert(committeeMinuteHistory).values({
         minuteId: input.id,
         version: newVersion,
         changeDescription: 'Minuta publicada',
         changedBy: ctx.user!.id,
-        snapshot: {},
+        snapshot: snapshotObject(historyRecords[0]?.snapshot),
       });
 
       return {
@@ -532,3 +536,6 @@ export const committeeMinutesRouter = router({
       };
     }),
 });
+
+// Single read DTO: clients derive schema-backed fields and states from this router.
+export type CommitteeMinutesRouter = typeof committeeMinutesRouter;

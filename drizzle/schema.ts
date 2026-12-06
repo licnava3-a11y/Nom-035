@@ -1,4 +1,4 @@
-import { index, int, mysqlEnum, mysqlTable, text, mediumtext, timestamp, varchar, boolean, decimal, date, bigint, json } from "drizzle-orm/mysql-core";
+import { foreignKey, index, int, mysqlEnum, mysqlTable, text, mediumtext, timestamp, varchar, boolean, decimal, date, bigint, json } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 
 /**
@@ -1811,13 +1811,19 @@ export const nom035Policies = mysqlTable("nom035_policies", {
   nombre: varchar("nombre", { length: 255 }).notNull(),
   descripcion: text("descripcion").notNull(),
   fechaPublicacion: date("fecha_publicacion").notNull(),
-  representanteLegalId: int("representante_legal_id").references(() => companyLegalRepresentative.id),
+  representanteLegalId: int("representante_legal_id"),
   pdfUrl: text("pdf_url"),
   activo: boolean("activo").default(true).notNull(),
   createdBy: int("created_by").references(() => users.id).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
-});
+}, (table) => [
+  foreignKey({
+    name: "fk_nom035_policies_legal_representative",
+    columns: [table.representanteLegalId],
+    foreignColumns: [companyLegalRepresentative.id],
+  }),
+]);
 
 export type Nom035Policy = typeof nom035Policies.$inferSelect;
 export type InsertNom035Policy = typeof nom035Policies.$inferInsert;
@@ -1833,14 +1839,20 @@ export const nom035PolicyVersions = mysqlTable("nom035_policy_versions", {
   nombre: varchar("nombre", { length: 255 }).notNull(),
   descripcion: text("descripcion").notNull(),
   fechaPublicacion: date("fecha_publicacion").notNull(),
-  representanteLegalId: int("representante_legal_id").references(() => companyLegalRepresentative.id),
+  representanteLegalId: int("representante_legal_id"),
   pdfUrl: text("pdf_url"),
   uploadedFileName: varchar("uploaded_file_name", { length: 255 }),
   fileSize: int("file_size"),
   changeDescription: text("change_description"),
   createdBy: int("created_by").references(() => users.id).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  foreignKey({
+    name: "fk_nom035_policy_versions_legal_representative",
+    columns: [table.representanteLegalId],
+    foreignColumns: [companyLegalRepresentative.id],
+  }),
+]);
 
 export type Nom035PolicyVersion = typeof nom035PolicyVersions.$inferSelect;
 export type InsertNom035PolicyVersion = typeof nom035PolicyVersions.$inferInsert;
@@ -1887,7 +1899,7 @@ export type InsertNom035EvidenceFolder = typeof nom035EvidenceFolder.$inferInser
  */
 export const committeePositionAcceptances = mysqlTable("committee_position_acceptances", {
   id: int("id").autoincrement().primaryKey(),
-  committeeMemberId: int("committee_member_id").references(() => committeeMembers.id).notNull(),
+  committeeMemberId: int("committee_member_id").notNull(),
   positionType: mysqlEnum("position_type", ["president", "secretary", "vocal", "alternate", "advisor"]).notNull(),
   inePhotoUrl: text("ine_photo_url"),
   inePhotoKey: varchar("ine_photo_key", { length: 500 }),
@@ -1900,7 +1912,13 @@ export const committeePositionAcceptances = mysqlTable("committee_position_accep
   status: mysqlEnum("status", ["pending", "accepted", "rejected"]).default("pending").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
-});
+}, (table) => [
+  foreignKey({
+    name: "fk_committee_position_acceptances_member",
+    columns: [table.committeeMemberId],
+    foreignColumns: [committeeMembers.id],
+  }),
+]);
 
 export type CommitteePositionAcceptance = typeof committeePositionAcceptances.$inferSelect;
 export type InsertCommitteePositionAcceptance = typeof committeePositionAcceptances.$inferInsert;
@@ -2383,10 +2401,16 @@ export type InsertExitInterview = typeof exitInterviews.$inferInsert;
 export const exitInterviewResponses = mysqlTable("exit_interview_responses", {
   id: int("id").autoincrement().primaryKey(),
   exitInterviewId: int("exit_interview_id").references(() => exitInterviews.id, { onDelete: "cascade" }).notNull(),
-  questionId: int("question_id").references(() => exitInterviewQuestions.id).notNull(),
+  questionId: int("question_id").notNull(),
   response: text("response").notNull(), // Respuesta seleccionada o texto libre
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  foreignKey({
+    name: "fk_exit_interview_responses_question",
+    columns: [table.questionId],
+    foreignColumns: [exitInterviewQuestions.id],
+  }),
+]);
 
 export type ExitInterviewResponse = typeof exitInterviewResponses.$inferSelect;
 export type InsertExitInterviewResponse = typeof exitInterviewResponses.$inferInsert;
@@ -3121,7 +3145,7 @@ export const competencyRegressionAlerts = mysqlTable("competency_regression_aler
   employeeId: int("employee_id").notNull().references(() => employees.id),
   snapshotId: int("snapshot_id").notNull(),
   previousSnapshotId: int("prev_snapshot_id").notNull(),
-  competencyId: int("competency_id").notNull().references(() => organizationalCompetencies.id),
+  competencyId: int("competency_id").notNull(),
   previousLevel: int("previous_level").notNull(), // 0-4
   currentLevel: int("current_level").notNull(), // 0-4
   levelDrop: int("level_drop").notNull(), // Negative number indicating drop
@@ -3131,7 +3155,13 @@ export const competencyRegressionAlerts = mysqlTable("competency_regression_aler
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
-});
+}, (table) => [
+  foreignKey({
+    name: "fk_competency_regression_alerts_competency",
+    columns: [table.competencyId],
+    foreignColumns: [organizationalCompetencies.id],
+  }),
+]);
 
 export type CompetencyRegressionAlert = typeof competencyRegressionAlerts.$inferSelect;
 export type InsertCompetencyRegressionAlert = typeof competencyRegressionAlerts.$inferInsert;
@@ -4679,7 +4709,7 @@ export type InsertOrganizationalClimateSurvey = typeof organizationalClimateSurv
 // Respuestas de Encuestas de Clima
 export const climateSurveyResponses = mysqlTable("climate_survey_responses", {
   id: int("id").autoincrement().primaryKey(),
-  surveyId: int("survey_id").notNull().references(() => organizationalClimateSurveys.id),
+  surveyId: int("survey_id").notNull(),
   employeeId: int("employee_id").notNull(),
   
   // Respuestas por dimensión
@@ -4695,7 +4725,13 @@ export const climateSurveyResponses = mysqlTable("climate_survey_responses", {
   
   // Metadata
   submittedAt: timestamp("submitted_at").defaultNow().notNull(),
-});
+}, (table) => [
+  foreignKey({
+    name: "fk_climate_survey_responses_survey",
+    columns: [table.surveyId],
+    foreignColumns: [organizationalClimateSurveys.id],
+  }),
+]);
 
 export type ClimateSurveyResponse = typeof climateSurveyResponses.$inferSelect;
 export type InsertClimateSurveyResponse = typeof climateSurveyResponses.$inferInsert;
@@ -5089,7 +5125,7 @@ export const committeeOperatingRulesVersions = mysqlTable("committee_operating_r
   id: int("id").autoincrement().primaryKey(),
   
   // Referencia a la base de funcionamiento principal
-  operatingRuleId: int("operating_rule_id").notNull().references(() => committeeOperatingRules.id, { onDelete: "cascade" }),
+  operatingRuleId: int("operating_rule_id").notNull(),
   
   // Número de versión
   versionNumber: int("version_number").notNull(), // 1, 2, 3, etc.
@@ -5117,7 +5153,13 @@ export const committeeOperatingRulesVersions = mysqlTable("committee_operating_r
   changeDescription: text("change_description"), // Descripción de los cambios realizados
   createdBy: int("created_by").notNull().references(() => users.id),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  foreignKey({
+    name: "fk_committee_operating_rules_versions_rule",
+    columns: [table.operatingRuleId],
+    foreignColumns: [committeeOperatingRules.id],
+  }).onDelete("cascade"),
+]);
 
 export type CommitteeOperatingRulesVersion = typeof committeeOperatingRulesVersions.$inferSelect;
 export type InsertCommitteeOperatingRulesVersion = typeof committeeOperatingRulesVersions.$inferInsert;
@@ -5130,7 +5172,7 @@ export type InsertCommitteeOperatingRulesVersion = typeof committeeOperatingRule
  */
 export const operatingRulesApprovals = mysqlTable("operating_rules_approvals", {
   id: int("id").primaryKey().autoincrement(),
-  operatingRuleId: int("operating_rule_id").notNull().references(() => committeeOperatingRules.id, { onDelete: "cascade" }),
+  operatingRuleId: int("operating_rule_id").notNull(),
   
   // Información del aprobador
   approverId: int("approver_id").notNull().references(() => users.id),
@@ -5159,7 +5201,13 @@ export const operatingRulesApprovals = mysqlTable("operating_rules_approvals", {
   // Metadata
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
-});
+}, (table) => [
+  foreignKey({
+    name: "fk_operating_rules_approvals_rule",
+    columns: [table.operatingRuleId],
+    foreignColumns: [committeeOperatingRules.id],
+  }).onDelete("cascade"),
+]);
 
 export type OperatingRulesApproval = typeof operatingRulesApprovals.$inferSelect;
 export type InsertOperatingRulesApproval = typeof operatingRulesApprovals.$inferInsert;
@@ -5212,7 +5260,7 @@ export const approvalCalendarEvents = mysqlTable("approval_calendar_events", {
   id: int("id").primaryKey().autoincrement(),
   
   // Relación con aprobación
-  approvalId: int("approval_id").notNull().references(() => operatingRulesApprovals.id, { onDelete: "cascade" }),
+  approvalId: int("approval_id").notNull(),
   
   // Información del evento
   eventDate: timestamp("event_date").notNull(), // Fecha del evento (deadline o recordatorio)
@@ -5224,7 +5272,14 @@ export const approvalCalendarEvents = mysqlTable("approval_calendar_events", {
   
   // Metadata
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  // MySQL/MariaDB limita los nombres de restricciones a 64 caracteres.
+  foreignKey({
+    name: "fk_approval_calendar_events_approval",
+    columns: [table.approvalId],
+    foreignColumns: [operatingRulesApprovals.id],
+  }).onDelete("cascade"),
+]);
 
 export type ApprovalCalendarEvent = typeof approvalCalendarEvents.$inferSelect;
 export type InsertApprovalCalendarEvent = typeof approvalCalendarEvents.$inferInsert;

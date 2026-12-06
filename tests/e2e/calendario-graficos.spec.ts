@@ -1,256 +1,288 @@
-import { test, expect } from '../fixtures/mock-auth';
+import { test, expect } from '../fixtures/authenticated';
+import type { Locator, Page } from '@playwright/test';
 
-/**
- * Test E2E: Calendario de Deadlines y Gráficos del Dashboard
- * 
- * Funcionalidades probadas:
- * 1. Calendario: Navegación, filtros, interacción con eventos
- * 2. Gráficos: Renderizado, interacción, datos correctos
- */
+type CalendarEvent = { operatingRuleId: number; approverName: string; ruleVersion: string; deadline: string; status: string };
+type CalendarData = { events: Record<string, CalendarEvent[]>; totalEvents: number };
+type CaseMetrics = { casesByMonth: Array<{ month: string; count: number | string }>; casesByType: Array<{ type: string; count: number | string }> };
+
+async function query<T>(page: Page, procedure: string, input?: unknown): Promise<T> {
+  const suffix = input === undefined ? '' : `?input=${encodeURIComponent(JSON.stringify({ json: input }))}`;
+  const response = await page.context().request.get(`/api/trpc/${procedure}${suffix}`);
+  expect(response.ok(), `${procedure}: HTTP real`).toBe(true);
+  const envelope = await response.json();
+  expect(envelope.error, `${procedure}: sin error tRPC`).toBeUndefined();
+  expect(envelope.result).toBeDefined();
+  return (envelope.result.data?.json ?? envelope.result.data) as T;
+}
+
+function card(page: Page, title: string) {
+  return page.locator('[data-slot="card"]').filter({
+    has: page.locator('[data-slot="card-title"]').getByText(title, { exact: true }),
+  }).last();
+}
+
+async function openCalendar(page: Page) {
+  await page.goto('/approval-calendar');
+  await expect(page.locator('[data-slot="card-title"]').getByText('Calendario de Aprobaciones', { exact: true })).toBeVisible();
+  const now = await page.evaluate(() => ({ year: new Date().getFullYear(), month: new Date().getMonth() + 1 }));
+  const data = await query<CalendarData>(page, 'committeeOperatingRules.getApprovalCalendar', { ...now, status: 'all' });
+  const events = Object.values(data.events).flat();
+  expect(events.some(event => event.ruleVersion === 'E2E-PEND'), 'Deadline pendiente sintético obligatorio').toBe(true);
+  expect(events.some(event => event.ruleVersion === 'E2E-FIRM'), 'Deadline firmado sintético obligatorio').toBe(true);
+  const calendar = page.getByRole('region', { name: 'Calendario de aprobaciones', exact: true });
+  await expect(calendar).toBeVisible();
+  await expect(calendar).toContainText(`${data.totalEvents} aprobaciones programadas este mes`);
+  return { calendar, data, now };
+}
+
+// Observación solamente de la instancia Chart.js ya montada por React:
+// no añadir globals, parches, datos falsos ni cambios en aplicación.
+type ChartState = {
+  type: string;
+  labels: string[];
+  datasets: Array<{ label: string; data: number[] }>;
+  points: Array<{ x: number; y: number }>;
+  active: number;
+  tooltipOpacity: number | undefined;
+  tooltipTitle: string[] | undefined;
+};
+
+async function chartState(canvas: Locator): Promise<ChartState> {
+  return canvas.evaluate(element => {
+    const key = Object.keys(element).find(name => name.startsWith('__reactFiber$'));
+    let fiber = key ? (element as any)[key] : undefined;
+    let chart: any;
+    for (let level = 0; fiber && level < 25 && !chart; level += 1, fiber = fiber.return) {
+      let hook = fiber.memoizedState;
+      for (let index = 0; hook && index < 30; index += 1, hook = hook.next) {
+        const candidate = hook.memoizedState?.current;
+        if (candidate?.canvas === element && typeof candidate.getDatasetMeta === 'function') {
+          chart = candidate;
+          break;
+        }
+      }
+    }
+    if (!chart) throw new Error('La instancia real de Chart.js aún no está montada');
+    const points = chart.getDatasetMeta(0).data.map((point: any) => ({ x: point.x, y: point.y }));
+    return {
+      type: chart.config.type as string,
+      labels: chart.data.labels as string[],
+      datasets: chart.data.datasets.map((dataset: any) => ({ label: dataset.label as string, data: dataset.data as number[] })),
+      points: points as Array<{ x: number; y: number }>,
+      active: chart.getActiveElements().length as number,
+      tooltipOpacity: chart.tooltip?.opacity as number | undefined,
+      tooltipTitle: chart.tooltip?.title as string[] | undefined,
+    };
+  });
+}
+
+async function expectNonemptyChart(canvas: Locator) {
+  await expect(canvas).toBeVisible();
+  await expect.poll(async () => {
+    const state = await chartState(canvas);
+    return state.labels.length > 0 && state.datasets.some(dataset => dataset.data.some(value => Number(value) > 0));
+  }, { message: 'Chart.js debe tener etiquetas y datos reales no vacíos' }).toBe(true);
+  const box = await canvas.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeGreaterThan(100);
+  expect(box!.height).toBeGreaterThan(100);
+}
+
+async function openDashboard(page: Page) {
+  await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { name: /^Bienvenido,/ })).toBeVisible();
+  await expectNonemptyChart(card(page, 'Distribución por Departamento').locator('canvas'));
+}
+
+async function openCaseMetrics(page: Page) {
+  await page.goto('/cases/metrics');
+  await expect(page.getByRole('heading', { name: 'Métricas de Casos', exact: true })).toBeVisible();
+}
 
 test.describe('Calendario de Deadlines', () => {
-  test.beforeEach(async ({ mockedAuthPage: page }) => {
-    await page.goto('http://localhost:3000');
-    await page.waitForLoadState('networkidle');
-    
-    // Login si es necesario
-    const loginButton = page.locator('text=Acceder a la Plataforma');
-    if (await loginButton.isVisible()) {
-      await loginButton.click();
-      await page.waitForLoadState('networkidle');
-    }
-  });
-
-  test('Navegación entre meses funciona correctamente', async ({ mockedAuthPage: page }) => {
-    // Navegar al calendario
-    await page.click('text=Calendario');
-    await page.waitForURL('**/calendar');
-
-    // Verificar que el calendario se renderizó
-    await expect(page.locator('.fc-toolbar, [class*="calendar"]')).toBeVisible();
-
-    // Obtener mes actual
-    const currentMonth = await page.locator('.fc-toolbar-title, [class*="month-title"]').textContent();
-    
-    // Click en "Siguiente mes"
-    await page.click('button[aria-label="Next month"], button:has-text("›"), button:has-text("Siguiente")');
-    
-    // Verificar que el mes cambió
-    const nextMonth = await page.locator('.fc-toolbar-title, [class*="month-title"]').textContent();
+  test('Navegación entre meses funciona correctamente', async ({ authenticatedPage: page }) => {
+    const { calendar, now } = await openCalendar(page);
+    const title = calendar.getByRole('heading', { level: 2 });
+    const currentMonth = await title.textContent();
+    expect(currentMonth).toMatch(/\d{4}/);
+    expect(currentMonth).toBe(new Date(now.year, now.month - 1, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }));
+    await calendar.getByRole('button', { name: 'Mes siguiente', exact: true }).click();
+    await expect(title).not.toHaveText(currentMonth!);
+    const nextMonth = await title.textContent();
     expect(nextMonth).not.toBe(currentMonth);
-
-    // Click en "Mes anterior"
-    await page.click('button[aria-label="Previous month"], button:has-text("‹"), button:has-text("Anterior")');
-    
-    // Verificar que volvió al mes original
-    const backToMonth = await page.locator('.fc-toolbar-title, [class*="month-title"]').textContent();
-    expect(backToMonth).toBe(currentMonth);
+    expect(nextMonth).toBe(new Date(now.year, now.month, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }));
+    await calendar.getByRole('button', { name: 'Mes anterior', exact: true }).click();
+    await expect(title).toHaveText(currentMonth!);
   });
 
-  test('Filtros por tipo de evento funcionan', async ({ mockedAuthPage: page }) => {
-    await page.click('text=Calendario');
-    await page.waitForURL('**/calendar');
+  test('Filtros por tipo de evento funcionan', async ({ authenticatedPage: page }) => {
+    // El calendario real clasifica aprobaciones por estado, no cursos/eventType.
+    const { calendar, data, now } = await openCalendar(page);
+    const pending = calendar.locator('[title="E2E Aprobador Pendiente - E2E-PEND"]');
+    const signed = calendar.locator('[title="E2E Aprobador Firmado - E2E-FIRM"]');
+    await expect(pending).toBeVisible();
+    await expect(signed).toBeVisible();
+    const filter = calendar.getByRole('combobox', { name: 'Filtrar aprobaciones por estado', exact: true });
+    const statuses = page.getByRole('listbox', { name: 'Estados de aprobación', exact: true });
+    await filter.click();
+    await statuses.getByRole('option', { name: 'Completados', exact: true }).click();
+    const completed = await query<CalendarData>(page, 'committeeOperatingRules.getApprovalCalendar', { ...now, status: 'completed' });
+    expect(completed.totalEvents).toBeGreaterThan(0);
+    expect(completed.totalEvents).toBeLessThan(data.totalEvents);
+    expect(Object.values(completed.events).flat().every(event => event.status === 'signed')).toBe(true);
+    await expect(calendar).toContainText(`${completed.totalEvents} aprobaciones programadas este mes`);
+    await expect(pending).toHaveCount(0);
+    await expect(signed).toBeVisible();
+    await filter.click();
+    await statuses.getByRole('option', { name: 'Todos', exact: true }).click();
+    await expect(calendar).toContainText(`${data.totalEvents} aprobaciones programadas este mes`);
+    await expect(pending).toBeVisible();
+    await expect(signed).toBeVisible();
+  });
 
-    // Verificar que hay eventos visibles inicialmente
-    const initialEvents = await page.locator('.fc-event, [class*="event"]').count();
-    expect(initialEvents).toBeGreaterThan(0);
+  test('Click en evento muestra detalles', async ({ authenticatedPage: page }) => {
+    const { calendar, data } = await openCalendar(page);
+    const event = Object.values(data.events).flat().find(item => item.ruleVersion === 'E2E-PEND');
+    expect(event).toBeDefined();
+    await calendar.locator('[title="E2E Aprobador Pendiente - E2E-PEND"]').click();
+    await expect(page).toHaveURL(new RegExp(`/committee-operating-rules\\?id=${event!.operatingRuleId}$`));
+    // UI real navega al documento, no modal. Debe mostrar el detalle seleccionado.
+    const detail = card(page, 'Bases de Funcionamiento - E2E-PEND');
+    await expect(detail).toBeVisible();
+    await expect(detail.getByRole('heading', { name: 'Objetivos del Comité', exact: true })).toBeVisible();
+    await expect(detail).toContainText('Vigente desde');
+  });
 
-    // Aplicar filtro (ejemplo: solo cursos)
-    const filterSelect = page.locator('select[name="eventType"], select:has-text("Tipo de evento")');
-    if (await filterSelect.isVisible()) {
-      await filterSelect.selectOption('course');
-      
-      // Esperar a que se actualicen los eventos
-      await page.waitForTimeout(500);
-      
-      // Verificar que los eventos cambiaron
-      const filteredEvents = await page.locator('.fc-event, [class*="event"]').count();
-      expect(filteredEvents).toBeLessThanOrEqual(initialEvents);
+  test('Eventos se renderizan en las fechas correctas', async ({ authenticatedPage: page }) => {
+    const { calendar, data } = await openCalendar(page);
+    const matching = Object.entries(data.events).flatMap(([date, events]) => events.map(event => ({ date, event })))
+      .filter(({ event }) => ['E2E-PEND', 'E2E-FIRM'].includes(event.ruleVersion));
+    expect(matching).toHaveLength(2);
+    for (const { date, event } of matching) {
+      const rendered = calendar.locator(`[title="${event.approverName} - ${event.ruleVersion}"]`);
+      await expect(rendered).toBeVisible();
+      expect(new Date(event.deadline).toISOString().split('T')[0]).toBe(date);
+      // Día real visible en la celda, no data-date ficticio de FullCalendar.
+      const cell = rendered.locator('..').locator('..');
+      await expect(cell.locator(':scope > div').first()).toHaveText(String(Number(date.split('-')[2])));
     }
-
-    // Limpiar filtro
-    if (await filterSelect.isVisible()) {
-      await filterSelect.selectOption('all');
-      await page.waitForTimeout(500);
-    }
-  });
-
-  test('Click en evento muestra detalles', async ({ mockedAuthPage: page }) => {
-    await page.click('text=Calendario');
-    await page.waitForURL('**/calendar');
-
-    // Esperar a que los eventos carguen
-    await page.waitForSelector('.fc-event, [class*="event"]', { timeout: 5000 });
-
-    // Click en el primer evento
-    await page.locator('.fc-event, [class*="event"]').first().click();
-
-    // Verificar que se muestra un dialog/modal con detalles
-    await expect(page.locator('[role="dialog"], .modal, [class*="dialog"]')).toBeVisible({ timeout: 3000 });
-
-    // Verificar que tiene información del evento
-    await expect(page.locator('text=Título, text=Descripción, text=Fecha')).toBeVisible();
-  });
-
-  test('Eventos se renderizan en las fechas correctas', async ({ mockedAuthPage: page }) => {
-    await page.click('text=Calendario');
-    await page.waitForURL('**/calendar');
-
-    // Verificar que hay eventos en el calendario
-    const events = await page.locator('.fc-event, [class*="event"]').count();
-    expect(events).toBeGreaterThan(0);
-
-    // Verificar que los eventos tienen fecha
-    const firstEvent = page.locator('.fc-event, [class*="event"]').first();
-    const eventDate = await firstEvent.getAttribute('data-date');
-    expect(eventDate).toBeTruthy();
   });
 });
 
 test.describe('Gráficos del Dashboard', () => {
-  test.beforeEach(async ({ mockedAuthPage: page }) => {
-    await page.goto('http://localhost:3000');
-    await page.waitForLoadState('networkidle');
-    
-    // Login si es necesario
-    const loginButton = page.locator('text=Acceder a la Plataforma');
-    if (await loginButton.isVisible()) {
-      await loginButton.click();
-      await page.waitForLoadState('networkidle');
+  test('Gráficos de Chart.js se renderizan correctamente', async ({ authenticatedPage: page }) => {
+    await openDashboard(page);
+    for (const title of ['Distribución por Departamento', 'Distribución de Género']) {
+      await expectNonemptyChart(card(page, title).locator('canvas'));
     }
-
-    // Navegar al dashboard
-    await page.click('text=Dashboard, text=Inicio');
-    await page.waitForLoadState('networkidle');
   });
 
-  test('Gráficos de Chart.js se renderizan correctamente', async ({ mockedAuthPage: page }) => {
-    // Verificar que los canvas de Chart.js existen
-    const charts = await page.locator('canvas').count();
-    expect(charts).toBeGreaterThan(0);
-
-    // Verificar que al menos un gráfico tiene datos
-    const firstCanvas = page.locator('canvas').first();
-    await expect(firstCanvas).toBeVisible();
-
-    // Verificar que el canvas tiene dimensiones
-    const box = await firstCanvas.boundingBox();
-    expect(box).toBeTruthy();
-    expect(box!.width).toBeGreaterThan(100);
-    expect(box!.height).toBeGreaterThan(100);
+  test('Interacción con gráficos (hover) funciona', async ({ authenticatedPage: page }) => {
+    await openDashboard(page);
+    const canvas = card(page, 'Distribución por Departamento').locator('canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    // Esperar animación por posición observada, no un sleep fijo.
+    await expect.poll(async () => (await chartState(canvas)).points[0]?.y).toBeGreaterThan(0);
+    const initial = await chartState(canvas);
+    expect(initial.points.length).toBeGreaterThan(0);
+    const box = await canvas.boundingBox();
+    expect(box).not.toBeNull();
+    await expect.poll(async () => {
+      const state = await chartState(canvas);
+      await canvas.hover({ position: { x: state.points[0].x, y: state.points[0].y + 2 } });
+      return (await chartState(canvas)).active;
+    }, { message: 'Hover activa un elemento real del gráfico' }).toBeGreaterThan(0);
+    await expect.poll(async () => (await chartState(canvas)).tooltipOpacity, { message: 'Tooltip Chart.js visible dentro del canvas' }).toBeGreaterThan(0);
+    await expect.poll(async () => (await chartState(canvas)).tooltipTitle).toContain(initial.labels[0]);
   });
 
-  test('Interacción con gráficos (hover) funciona', async ({ mockedAuthPage: page }) => {
-    // Esperar a que los gráficos carguen
-    await page.waitForSelector('canvas', { timeout: 5000 });
-
-    const firstCanvas = page.locator('canvas').first();
-    
-    // Hacer hover sobre el gráfico
-    await firstCanvas.hover();
-
-    // Verificar que aparece tooltip (Chart.js muestra tooltips en hover)
-    // Nota: Los tooltips de Chart.js se renderizan dentro del canvas, 
-    // por lo que verificamos que el canvas sigue visible y no hay errores
-    await expect(firstCanvas).toBeVisible();
+  test('Gráfico de casos por mes muestra datos correctos', async ({ authenticatedPage: page }) => {
+    await openCaseMetrics(page);
+    const metrics = await query<CaseMetrics>(page, 'cases.getMetrics', {});
+    expect(metrics.casesByMonth.length, 'La API debe devolver los casos sembrados, no arrays vacíos').toBeGreaterThan(0);
+    const canvas = card(page, 'Tendencia de Casos').locator('canvas');
+    await expectNonemptyChart(canvas);
+    const state = await chartState(canvas);
+    expect(state.type).toBe('line');
+    expect(state.labels).toEqual(metrics.casesByMonth.map(item => item.month).reverse());
+    expect(state.datasets[0].data).toEqual(metrics.casesByMonth.map(item => Number(item.count)).reverse());
+    expect(state.datasets[0].label).toBe('Casos Registrados');
   });
 
-  test('Gráfico de casos por mes muestra datos correctos', async ({ mockedAuthPage: page }) => {
-    // Navegar a métricas de casos
-    await page.click('text=Prevención de Riesgos');
-    await page.click('text=Métricas de Casos');
-    await page.waitForURL('**/cases-metrics');
-
-    // Verificar que el gráfico de tendencias existe
-    await expect(page.locator('canvas').first()).toBeVisible();
-
-    // Verificar que hay datos en el gráfico (título o leyenda)
-    await expect(page.locator('text=Casos por Mes, text=Tendencia')).toBeVisible();
-
-    // Verificar que hay métricas numéricas
-    await expect(page.locator('text=/\\d+/')).toBeVisible(); // Cualquier número
+  test('Gráfico de distribución por tipo funciona', async ({ authenticatedPage: page }) => {
+    await openCaseMetrics(page);
+    const metrics = await query<CaseMetrics>(page, 'cases.getMetrics', {});
+    expect(metrics.casesByType.some(item => item.type === 'mobbing')).toBe(true);
+    expect(metrics.casesByType.some(item => item.type === 'stress')).toBe(true);
+    const canvas = card(page, 'Distribución por Tipo').locator('canvas');
+    await expectNonemptyChart(canvas);
+    const state = await chartState(canvas);
+    const labels: Record<string, string> = { mobbing: 'Mobbing', burnout: 'Burnout', violence: 'Violencia', stress: 'Estrés', other: 'Otro' };
+    expect(state.type).toBe('pie');
+    expect(state.labels).toEqual(metrics.casesByType.map(item => labels[item.type] ?? item.type));
+    expect(state.datasets[0].data).toEqual(metrics.casesByType.map(item => Number(item.count)));
   });
 
-  test('Gráfico de distribución por tipo funciona', async ({ mockedAuthPage: page }) => {
-    await page.click('text=Prevención de Riesgos');
-    await page.click('text=Métricas de Casos');
-    await page.waitForURL('**/cases-metrics');
-
-    // Buscar el gráfico pie/doughnut
-    const charts = await page.locator('canvas').count();
-    expect(charts).toBeGreaterThanOrEqual(2); // Al menos 2 gráficos
-
-    // Verificar que hay leyenda o labels
-    await expect(page.locator('text=Acoso, text=Violencia, text=Estrés')).toBeVisible();
-  });
-
-  test('Gráficos de NMX-025 se renderizan correctamente', async ({ mockedAuthPage: page }) => {
-    // Navegar al dashboard principal
-    await page.click('text=Dashboard, text=Inicio');
-
-    // Scroll hacia abajo para ver gráficos NMX-025
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
-
-    // Verificar gráfico de brecha salarial
-    await expect(page.locator('text=Brecha Salarial')).toBeVisible();
-
-    // Verificar gráfico de distribución jerárquica
-    await expect(page.locator('text=Distribución Jerárquica')).toBeVisible();
-
-    // Verificar gráfico de género
-    await expect(page.locator('text=Distribución por Género')).toBeVisible();
-
-    // Verificar que los gráficos tienen canvas
-    const nmxCharts = await page.locator('canvas').count();
-    expect(nmxCharts).toBeGreaterThanOrEqual(3);
-  });
-
-  test('Gráficos responden a cambios de datos', async ({ mockedAuthPage: page }) => {
-    await page.click('text=Prevención de Riesgos');
-    await page.click('text=Métricas de Casos');
-
-    // Capturar estado inicial
-    const initialChartCount = await page.locator('canvas').count();
-
-    // Aplicar filtro de fecha (si existe)
-    const dateFilter = page.locator('select[name="period"], select:has-text("Período")');
-    if (await dateFilter.isVisible()) {
-      await dateFilter.selectOption('monthly');
-      await page.waitForTimeout(1000);
-
-      // Verificar que los gráficos siguen visibles
-      const updatedChartCount = await page.locator('canvas').count();
-      expect(updatedChartCount).toBe(initialChartCount);
+  test('Gráficos de NMX-025 se renderizan correctamente', async ({ authenticatedPage: page }) => {
+    await openDashboard(page);
+    const metrics = await query<{ nmx025Equality: { salaryGapByGender: Array<{ sexo: string; avgSalary: number }>; genderDistribution: Array<{ sexo: string; count: number }>; hierarchyDistribution: Array<{ nivelJerarquico: string; sexo: string; count: number }> } }>(page, 'executiveDashboard.getMetrics');
+    const expected = [
+      { title: 'Brecha Salarial por Género', data: metrics.nmx025Equality.salaryGapByGender.map(item => item.avgSalary) },
+      { title: 'Distribución por Nivel Jerárquico', data: metrics.nmx025Equality.hierarchyDistribution.map(item => item.count) },
+      { title: 'Distribución de Género', data: metrics.nmx025Equality.genderDistribution.map(item => item.count) },
+    ];
+    for (const target of expected) {
+      expect(target.data.length, `Semilla obligatoria para ${target.title}`).toBeGreaterThan(0);
+      const canvas = card(page, target.title).locator('canvas');
+      await canvas.scrollIntoViewIfNeeded();
+      await expectNonemptyChart(canvas);
+      const rendered = (await chartState(canvas)).datasets.flatMap(dataset => dataset.data).reduce((sum, value) => sum + Number(value), 0);
+      expect(rendered, `Datos reales de ${target.title}`).toBe(target.data.reduce((sum, value) => sum + value, 0));
     }
+  });
+
+  test('Gráficos responden a cambios de datos', async ({ authenticatedPage: page }) => {
+    await openCaseMetrics(page);
+    const canvas = card(page, 'Tendencia de Casos').locator('canvas');
+    await expectNonemptyChart(canvas);
+    const before = await chartState(canvas);
+    const filter = card(page, 'Filtros');
+    await filter.getByRole('combobox').click();
+    await page.getByRole('option', { name: 'Ayer', exact: true }).click();
+    const range = await page.evaluate(() => {
+      const from = new Date(); from.setDate(from.getDate() - 1); from.setHours(0, 0, 0, 0);
+      const to = new Date(from); to.setHours(23, 59, 59, 999);
+      return { startDate: from.toISOString(), endDate: to.toISOString() };
+    });
+    const filtered = await query<CaseMetrics>(page, 'cases.getMetrics', range);
+    expect(filtered.casesByMonth.length, 'Debe existir al menos un caso sembrado ayer').toBeGreaterThan(0);
+    const values = filtered.casesByMonth.map(item => Number(item.count)).reverse();
+    expect(values.reduce((sum, value) => sum + value, 0)).toBeLessThan(before.datasets[0].data.reduce((sum, value) => sum + value, 0));
+    await expect.poll(async () => (await chartState(canvas)).datasets[0].data).toEqual(values);
+    await expect.poll(async () => (await chartState(canvas)).labels).toEqual(filtered.casesByMonth.map(item => item.month).reverse());
+    await filter.getByRole('button', { name: 'Limpiar', exact: true }).click();
+    await expect.poll(async () => (await chartState(canvas)).datasets[0].data).toEqual(before.datasets[0].data);
   });
 });
 
 test.describe('Compatibilidad Multi-Navegador', () => {
-  test('Dashboard funciona en diferentes viewports', async ({ mockedAuthPage: page }) => {
-    // Test en desktop
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto('http://localhost:3000');
-    
-    const loginButton = page.locator('text=Acceder a la Plataforma');
-    if (await loginButton.isVisible()) {
-      await loginButton.click();
+  test('Dashboard funciona en diferentes viewports', async ({ authenticatedPage: page }) => {
+    for (const viewport of [{ width: 1920, height: 1080 }, { width: 768, height: 1024 }, { width: 375, height: 667 }]) {
+      await test.step(`${viewport.width}x${viewport.height}`, async () => {
+        await page.setViewportSize(viewport);
+        await openDashboard(page);
+        const canvas = card(page, 'Distribución por Departamento').locator('canvas');
+        // Leer datos y dimensiones no requiere desplazar ni esperar la estabilidad
+        // de una animación. La visibilidad, datos y límites se exigen igualmente.
+        await expectNonemptyChart(canvas);
+        const sizes = await canvas.evaluate(element => {
+          const canvas = element as HTMLCanvasElement;
+          return { cssWidth: canvas.getBoundingClientRect().width, bufferWidth: canvas.width, bufferHeight: canvas.height };
+        });
+        expect(sizes.cssWidth).toBeLessThanOrEqual(viewport.width);
+        expect(sizes.bufferWidth).toBeGreaterThan(0);
+        expect(sizes.bufferHeight).toBeGreaterThan(0);
+      });
     }
-
-    await expect(page.locator('canvas').first()).toBeVisible();
-
-    // Test en tablet
-    await page.setViewportSize({ width: 768, height: 1024 });
-    await page.reload();
-    await page.waitForLoadState('networkidle');
-    await expect(page.locator('canvas').first()).toBeVisible();
-
-    // Test en mobile
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.reload();
-    await page.waitForLoadState('networkidle');
-    
-    // En mobile, los gráficos pueden estar en un scroll horizontal o colapsados
-    const chartsVisible = await page.locator('canvas').first().isVisible();
-    expect(chartsVisible).toBeTruthy();
   });
 });

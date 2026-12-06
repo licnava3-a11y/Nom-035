@@ -7,6 +7,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { getCSRFTokenForUser, csrfConfig } from "./_core/csrf";
 import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import * as db from "./db";
+import { getCaseMetrics } from "./caseMetrics";
 import { employeesRouter } from "./routers/employees";
 import { signaturesRouter } from "./routers/signatures";
 import { documentsRouter } from "./routers/documents";
@@ -966,78 +967,7 @@ export const appRouter = router({
       .query(async ({ input }) => {
         const dbInstance = await db.getDb();
         if (!dbInstance) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Database not available' });
-        
-        const { cases } = await import('../drizzle/schema');
-        const { sql } = await import('drizzle-orm');
-        
-        // Filtros de fecha opcionales
-        const conditions = [];
-        if (input?.startDate) {
-          conditions.push(sql`DATE(${cases.createdAt}) >= ${input.startDate.split('T')[0]}`);
-        }
-        if (input?.endDate) {
-          conditions.push(sql`DATE(${cases.createdAt}) <= ${input.endDate.split('T')[0]}`);
-        }
-        const whereClause = conditions.length > 0 ? sql`WHERE ${sql.join(conditions, sql` AND `)}` : sql``;
-        
-        // 1. Casos por mes (últimos 12 meses)
-        const casesByMonth = await dbInstance.execute(sql`
-          SELECT 
-            DATE_FORMAT(${cases.createdAt}, '%Y-%m') as month,
-            COUNT(*) as count
-          FROM ${cases}
-          ${whereClause}
-          GROUP BY DATE_FORMAT(${cases.createdAt}, '%Y-%m')
-          ORDER BY month DESC
-          LIMIT 12
-        `);
-        
-        // 2. Distribución por tipo
-        const casesByType = await dbInstance.execute(sql`
-          SELECT 
-            ${cases.caseType} as type,
-            COUNT(*) as count
-          FROM ${cases}
-          ${whereClause}
-          GROUP BY ${cases.caseType}
-        `);
-        
-        // 3. Tiempo promedio de resolución (en días)
-        const avgResolutionTime = await dbInstance.execute(sql`
-          SELECT 
-            AVG(DATEDIFF(${cases.closedAt}, ${cases.createdAt})) as avgDays
-          FROM ${cases}
-          WHERE ${cases.closedAt} IS NOT NULL
-          ${conditions.length > 0 ? sql`AND ${sql.join(conditions, sql` AND `)}` : sql``}
-        `);
-        
-        // 4. Distribución por prioridad
-        const casesByPriority = await dbInstance.execute(sql`
-          SELECT 
-            ${cases.priority} as priority,
-            COUNT(*) as count
-          FROM ${cases}
-          ${whereClause}
-          GROUP BY ${cases.priority}
-        `);
-        
-        // 5. Distribución por estado
-        const casesByStatus = await dbInstance.execute(sql`
-          SELECT 
-            ${cases.status} as status,
-            COUNT(*) as count
-          FROM ${cases}
-          ${whereClause}
-          GROUP BY ${cases.status}
-        `);
-        
-        return {
-          casesByMonth: (casesByMonth as any).rows || [],
-          casesByType: (casesByType as any).rows || [],
-          avgResolutionTime: ((avgResolutionTime as any).rows?.[0]?.avgDays || 0),
-          casesByPriority: (casesByPriority as any).rows || [],
-          casesByStatus: (casesByStatus as any).rows || [],
-        };
+        return getCaseMetrics(dbInstance, input);
       }),
 
     getByEmployeeId: protectedProcedure

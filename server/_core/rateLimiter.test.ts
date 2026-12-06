@@ -1,332 +1,253 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type { Request, Response, NextFunction } from 'express';
+// @vitest-environment node
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import express from "express";
+import { createServer, request, type IncomingHttpHeaders, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { ipKeyGenerator } from "express-rate-limit";
+import {
+  apiLimiter,
+  authLimiter,
+  contactFormLimiter,
+  exportLimiter,
+  globalLimiter,
+} from "./rateLimiter";
 
 /**
- * Tests unitarios para rate limiters
- * 
- * Estos tests verifican que:
- * 1. Los rate limiters estén configurados correctamente
- * 2. Los límites se respeten según la configuración
- * 3. Los headers de rate limit se incluyan en las respuestas
- * 4. Los diferentes niveles de protección funcionen correctamente
+ * HTTP real contra Express + los middleware exportados, sin DB ni OAuth real.
+ * El fixture replica el montaje de index.ts; loopback es el único proxy de confianza
+ * del fixture para poder representar distintas IP de cliente con X-Forwarded-For.
  */
+const limiters = [globalLimiter, apiLimiter, authLimiter, contactFormLimiter, exportLimiter];
+const usedIps = new Set<string>();
+let server: Server;
+let port: number;
+const defaultIp = "198.51.100.10";
 
-describe('Rate Limiter Configuration', () => {
-  
-  describe('Global Rate Limiter', () => {
-    it('debe tener configuración correcta', () => {
-      // Verificar que el límite global sea 100 requests en 15 minutos
-      const expectedLimit = 100;
-      const expectedWindowMs = 15 * 60 * 1000; // 15 minutos
-      
-      expect(expectedLimit).toBe(100);
-      expect(expectedWindowMs).toBe(900000);
-    });
-    
-    it('debe incluir headers estándar de rate limit', () => {
-      // Los headers estándar deben incluir:
-      // - RateLimit-Limit: número máximo de requests
-      // - RateLimit-Remaining: requests restantes
-      // - RateLimit-Reset: timestamp de reset
-      
-      const standardHeaders = true;
-      expect(standardHeaders).toBe(true);
-    });
+type HttpResult = {
+  status: number;
+  headers: IncomingHttpHeaders;
+  body: { error?: string; retryAfter?: number; ok?: boolean };
+};
+
+async function startHttpFixture(trustProxy: string | boolean = "loopback") {
+  const app = express();
+  app.set("trust proxy", trustProxy);
+  app.use(globalLimiter);
+  app.use("/api/oauth", authLimiter);
+  app.use("/api/trpc", apiLimiter);
+  app.use("/api/contact", contactFormLimiter);
+  app.use("/api/export", exportLimiter);
+
+  app.get("/api/health", (_req, res) => res.json({ ok: true }));
+  app.get("/api/probe", (_req, res) => res.json({ ok: true }));
+  app.get("/api/trpc/:procedure", (_req, res) => res.json({ ok: true }));
+  app.get("/api/oauth/callback", (req, res) => {
+    if (req.query.result === "fail") return res.status(401).json({ error: "Invalid credentials" });
+    if (req.query.result === "redirect") return res.redirect("/dashboard");
+    return res.json({ ok: true });
   });
-  
-  describe('Auth Rate Limiter', () => {
-    it('debe tener límite estricto para autenticación', () => {
-      // Verificar que el límite de auth sea 5 requests en 15 minutos
-      const expectedLimit = 5;
-      const expectedWindowMs = 15 * 60 * 1000;
-      
-      expect(expectedLimit).toBe(5);
-      expect(expectedWindowMs).toBe(900000);
+  app.get(["/api/contact", "/api/export"], (_req, res) => res.json({ ok: true }));
+  app.get(["/", "/dashboard", "/apiary", "/assets/app.js", "/favicon.ico"], (_req, res) => res.send("asset"));
+
+  server = createServer(app);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  port = (server.address() as AddressInfo).port;
+}
+
+function get(path: string, ip = defaultIp, headers: Record<string, string> = {}): Promise<HttpResult> {
+  usedIps.add(ip);
+  // Also track the real socket IP for the fixture with trust proxy disabled.
+  usedIps.add("127.0.0.1");
+  return new Promise((resolve, reject) => {
+    const req = request({
+      host: "127.0.0.1",
+      port,
+      path,
+      method: "GET",
+      headers: { "x-forwarded-for": ip, ...headers },
+      agent: false,
+    }, (res) => {
+      let text = "";
+      res.setEncoding("utf8");
+      res.on("data", (chunk) => { text += chunk; });
+      res.on("end", () => {
+        const body = res.headers["content-type"]?.includes("application/json") ? JSON.parse(text) : {};
+        resolve({ status: res.statusCode ?? 0, headers: res.headers, body });
+      });
+      res.on("error", reject);
     });
-    
-    it('debe bloquear después de exceder el límite', () => {
-      const maxAttempts = 5;
-      const attempts = 6;
-      
-      // Simular que se excedió el límite
-      const shouldBlock = attempts > maxAttempts;
-      expect(shouldBlock).toBe(true);
-    });
+    req.on("error", reject);
+    req.setTimeout(5000, () => req.destroy(new Error("HTTP fixture timed out")));
+    req.end();
   });
-  
-  describe('API Rate Limiter', () => {
-    it('debe tener límite moderado para APIs', () => {
-      // Verificar que el límite de API sea 20 requests en 5 minutos
-      const expectedLimit = 20;
-      const expectedWindowMs = 5 * 60 * 1000;
-      
-      expect(expectedLimit).toBe(20);
-      expect(expectedWindowMs).toBe(300000);
-    });
-  });
-  
-  describe('Contact Form Rate Limiter', () => {
-    it('debe tener límite muy estricto para formularios de contacto', () => {
-      // Verificar que el límite de contact sea 3 requests en 1 hora
-      const expectedLimit = 3;
-      const expectedWindowMs = 60 * 60 * 1000;
-      
-      expect(expectedLimit).toBe(3);
-      expect(expectedWindowMs).toBe(3600000);
-    });
-    
-    it('debe prevenir spam en formularios públicos', () => {
-      const maxSubmissions = 3;
-      const submissions = 4;
-      
-      // Simular intento de spam
-      const isSpam = submissions > maxSubmissions;
-      expect(isSpam).toBe(true);
-    });
-  });
-  
-  describe('Export Rate Limiter', () => {
-    it('debe tener límite para exportaciones', () => {
-      // Verificar que el límite de export sea 10 requests en 10 minutos
-      const expectedLimit = 10;
-      const expectedWindowMs = 10 * 60 * 1000;
-      
-      expect(expectedLimit).toBe(10);
-      expect(expectedWindowMs).toBe(600000);
-    });
-  });
+}
+
+async function repeat(path: string, count: number, expectedStatus = 200, ip = defaultIp) {
+  let result: HttpResult | undefined;
+  for (let index = 0; index < count; index++) {
+    result = await get(path, ip);
+    expect(result.status, `Solicitud ${index + 1} de ${count}: ${path}`).toBe(expectedStatus);
+  }
+  return result!;
+}
+
+function expectBlocked(result: HttpResult, limit: number, windowSeconds: number, message: string) {
+  expect(result.status).toBe(429);
+  expect(result.headers["ratelimit-limit"]).toBe(String(limit));
+  expect(result.headers["ratelimit-remaining"]).toBe("0");
+  expect(result.headers["x-ratelimit-limit"]).toBeUndefined();
+  expect(result.headers["ratelimit-policy"]).toBe(`${limit};w=${windowSeconds}`);
+  const retryAfter = Number(result.headers["retry-after"]);
+  expect(retryAfter).toBeGreaterThan(0);
+  expect(retryAfter).toBeLessThanOrEqual(windowSeconds);
+  expect(result.body.retryAfter).toBe(retryAfter);
+  expect(result.body.error).toContain(message);
+}
+
+beforeEach(async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  await startHttpFixture();
 });
 
-describe('Rate Limiter Behavior', () => {
-  
-  describe('IP-based Limiting', () => {
-    it('debe limitar por dirección IP', () => {
-      const ip1 = '192.168.1.1';
-      const ip2 = '192.168.1.2';
-      
-      // Diferentes IPs deben tener contadores separados
-      expect(ip1).not.toBe(ip2);
-    });
-    
-    it('debe manejar correctamente direcciones IPv6', () => {
-      const ipv6 = '2001:0db8:85a3:0000:0000:8a2e:0370:7334';
-      
-      // Verificar que IPv6 sea válido
-      const isValidIPv6 = /^[0-9a-f:]+$/i.test(ipv6);
-      expect(isValidIPv6).toBe(true);
-    });
-    
-    it('debe normalizar direcciones IP con prefijos', () => {
-      const ipWithPrefix = '::ffff:192.168.1.1';
-      const normalizedIP = ipWithPrefix.replace('::ffff:', '');
-      
-      expect(normalizedIP).toBe('192.168.1.1');
-    });
-  });
-  
-  describe('Window Management', () => {
-    it('debe resetear contador después de la ventana de tiempo', () => {
-      const windowMs = 15 * 60 * 1000; // 15 minutos
-      const currentTime = Date.now();
-      const resetTime = currentTime + windowMs;
-      
-      // Verificar que el tiempo de reset sea correcto
-      expect(resetTime).toBe(currentTime + 900000);
-    });
-    
-    it('debe mantener contador dentro de la ventana de tiempo', () => {
-      const requestTime1 = Date.now();
-      const requestTime2 = requestTime1 + 1000; // 1 segundo después
-      const windowMs = 15 * 60 * 1000;
-      
-      // Ambas requests están dentro de la ventana
-      const withinWindow = (requestTime2 - requestTime1) < windowMs;
-      expect(withinWindow).toBe(true);
-    });
-  });
-  
-  describe('Error Responses', () => {
-    it('debe retornar 429 cuando se excede el límite', () => {
-      const statusCode = 429;
-      const expectedMessage = 'Too Many Requests';
-      
-      expect(statusCode).toBe(429);
-      expect(expectedMessage).toBe('Too Many Requests');
-    });
-    
-    it('debe incluir tiempo de espera en respuesta de error', () => {
-      const retryAfter = 900; // 15 minutos en segundos
-      
-      // Verificar que retryAfter esté en el formato correcto
-      expect(retryAfter).toBeGreaterThan(0);
-      expect(typeof retryAfter).toBe('number');
-    });
-  });
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  for (const ip of usedIps) {
+    for (const limiter of limiters) await limiter.resetKey(ipKeyGenerator(ip));
+  }
+  usedIps.clear();
+  vi.unstubAllEnvs();
 });
 
-describe('Rate Limiter Security', () => {
-  
-  describe('Attack Prevention', () => {
-    it('debe prevenir ataques de fuerza bruta en login', () => {
-      const maxLoginAttempts = 5;
-      const attackAttempts = 100;
-      
-      // Simular ataque de fuerza bruta
-      const blocked = attackAttempts > maxLoginAttempts;
-      expect(blocked).toBe(true);
-    });
-    
-    it('debe prevenir ataques DoS en endpoints públicos', () => {
-      const maxRequests = 100;
-      const dosAttempts = 1000;
-      
-      // Simular ataque DoS
-      const blocked = dosAttempts > maxRequests;
-      expect(blocked).toBe(true);
-    });
-    
-    it('debe prevenir spam en formularios de contacto', () => {
-      const maxSubmissions = 3;
-      const spamAttempts = 50;
-      
-      // Simular spam
-      const blocked = spamAttempts > maxSubmissions;
-      expect(blocked).toBe(true);
-    });
+describe("Rate limiting real en producción", () => {
+  it("permite más de 20 auth.me después de cargar y consultar el dashboard", async () => {
+    await repeat("/assets/app.js", 30);
+    await repeat("/api/trpc/dashboard.summary", 35);
+    const last = await repeat("/api/trpc/auth.me", 40);
+    expect(last.headers["ratelimit-limit"]).toBe("120");
+    expect(last.headers["ratelimit-remaining"]).toBe("45");
   });
-  
-  describe('Bypass Prevention', () => {
-    it('debe prevenir bypass cambiando User-Agent', () => {
-      const ip = '192.168.1.1';
-      const userAgent1 = 'Mozilla/5.0';
-      const userAgent2 = 'Chrome/90.0';
-      
-      // El rate limit debe basarse en IP, no en User-Agent
-      // Cambiar User-Agent no debe resetear el contador
-      expect(ip).toBe(ip);
-    });
-    
-    it('debe prevenir bypass usando proxies', () => {
-      // Verificar que se use la IP real del cliente, no del proxy
-      const xForwardedFor = '192.168.1.1, 10.0.0.1';
-      const realIP = xForwardedFor.split(',')[0].trim();
-      
-      expect(realIP).toBe('192.168.1.1');
-    });
-  });
-});
 
-describe('Rate Limiter Integration', () => {
-  
-  describe('Middleware Integration', () => {
-    it('debe aplicarse antes de los handlers de ruta', () => {
-      // El rate limiter debe ejecutarse antes de procesar la request
-      const middlewareOrder = ['rateLimiter', 'authMiddleware', 'routeHandler'];
-      
-      expect(middlewareOrder[0]).toBe('rateLimiter');
-    });
-    
-    it('debe permitir requests dentro del límite', () => {
-      const requestCount = 50;
-      const limit = 100;
-      
-      const allowed = requestCount <= limit;
-      expect(allowed).toBe(true);
-    });
-    
-    it('debe bloquear requests que excedan el límite', () => {
-      const requestCount = 101;
-      const limit = 100;
-      
-      const blocked = requestCount > limit;
-      expect(blocked).toBe(true);
-    });
+  it.each([
+    { name: "global", path: "/api/probe", limit: 300, window: 60, allowed: 200, message: "1 minuto" },
+    { name: "API (auth.me no está exento)", path: "/api/trpc/auth.me", limit: 120, window: 60, allowed: 200, message: "1 minuto" },
+    { name: "auth", path: "/api/oauth/callback?result=fail", limit: 30, window: 900, allowed: 401, message: "15 minutos" },
+    { name: "contacto", path: "/api/contact", limit: 3, window: 3600, allowed: 200, message: "1 hora" },
+    { name: "exportación", path: "/api/export", limit: 10, window: 600, allowed: 200, message: "10 minutos" },
+  ])("$name permite N solicitudes y devuelve 429 + Retry-After en N+1", async ({ path, limit, window, allowed, message }) => {
+    const lastAllowed = await repeat(path, limit, allowed);
+    expect(lastAllowed.headers["ratelimit-limit"]).toBe(String(limit));
+    expect(lastAllowed.headers["ratelimit-remaining"]).toBe("0");
+    expect(lastAllowed.headers["retry-after"]).toBeUndefined();
+    expectBlocked(await get(path), limit, window, message);
   });
-  
-  describe('Header Injection', () => {
-    it('debe inyectar headers de rate limit en respuestas exitosas', () => {
-      const headers = {
-        'RateLimit-Limit': '100',
-        'RateLimit-Remaining': '95',
-        'RateLimit-Reset': '1234567890'
-      };
-      
-      expect(headers['RateLimit-Limit']).toBe('100');
-      expect(headers['RateLimit-Remaining']).toBe('95');
-      expect(headers['RateLimit-Reset']).toBe('1234567890');
-    });
-    
-    it('debe inyectar Retry-After en respuestas 429', () => {
-      const retryAfter = 900; // 15 minutos
-      
-      expect(retryAfter).toBeGreaterThan(0);
-    });
-  });
-});
 
-describe('Rate Limiter Edge Cases', () => {
-  
-  describe('Concurrent Requests', () => {
-    it('debe manejar requests concurrentes correctamente', () => {
-      const simultaneousRequests = 10;
-      const limit = 100;
-      
-      // Todas las requests concurrentes deben contar hacia el límite
-      const allowed = simultaneousRequests <= limit;
-      expect(allowed).toBe(true);
-    });
-    
-    it('debe prevenir race conditions en contador', () => {
-      // El contador debe ser atómico para prevenir race conditions
-      const request1Count = 1;
-      const request2Count = 1;
-      const totalCount = request1Count + request2Count;
-      
-      expect(totalCount).toBe(2);
-    });
+  it("assets, HTML, prefijos ajenos y health (query, mayúsculas, barra final) no consumen el global", async () => {
+    const excluded = ["/assets/app.js", "/favicon.ico", "/dashboard", "/apiary", "/api/health?probe=1", "/API/HEALTH", "/api/health/"];
+    for (let count = 0; count < 315; count++) {
+      const result = await get(excluded[count % excluded.length]);
+      expect(result.status).toBe(200);
+      expect(result.headers["ratelimit-limit"]).toBeUndefined();
+    }
+    const firstApi = await get("/api/probe");
+    expect(firstApi.headers["ratelimit-remaining"]).toBe("299");
+    await repeat("/api/probe", 299);
+    expectBlocked(await get("/api/probe"), 300, 60, "1 minuto");
+    for (const path of excluded) expect((await get(path)).status).toBe(200);
   });
-  
-  describe('Time Boundaries', () => {
-    it('debe manejar correctamente el límite de ventana de tiempo', () => {
-      const windowMs = 15 * 60 * 1000;
-      const requestTime = Date.now();
-      const windowEnd = requestTime + windowMs;
-      
-      // Request justo antes del fin de ventana
-      const requestBeforeEnd = windowEnd - 1;
-      const withinWindow = requestBeforeEnd < windowEnd;
-      
-      expect(withinWindow).toBe(true);
-    });
-    
-    it('debe resetear contador después de expiración de ventana', () => {
-      const windowMs = 15 * 60 * 1000;
-      const requestTime = Date.now();
-      const windowEnd = requestTime + windowMs;
-      
-      // Request después del fin de ventana
-      const requestAfterEnd = windowEnd + 1;
-      const expired = requestAfterEnd > windowEnd;
-      
-      expect(expired).toBe(true);
-    });
+
+  it("la ruta /api sin sufijo también está protegida por el global", async () => {
+    const result = await get("/api");
+    expect(result.status).toBe(404);
+    expect(result.headers["ratelimit-limit"]).toBe("300");
+    expect(result.headers["ratelimit-remaining"]).toBe("299");
   });
-  
-  describe('Invalid Inputs', () => {
-    it('debe manejar IPs inválidas gracefully', () => {
-      const invalidIP = 'not-an-ip';
-      
-      // Debe usar un valor por defecto o rechazar la request
-      const isValid = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(invalidIP);
-      expect(isValid).toBe(false);
-    });
-    
-    it('debe manejar headers faltantes', () => {
-      const headers = {};
-      
-      // Debe funcionar incluso sin headers opcionales
-      const hasXForwardedFor = 'x-forwarded-for' in headers;
-      expect(hasXForwardedFor).toBe(false);
-    });
+
+  it("todas las consultas tRPC comparten el contador por IP", async () => {
+    await repeat("/api/trpc/dashboard.summary", 120);
+    expectBlocked(await get("/api/trpc/auth.me"), 120, 60, "1 minuto");
+  });
+
+  it("separa contadores de distintas IP IPv4", async () => {
+    await repeat("/api/trpc/auth.me", 120, 200, "198.51.100.20");
+    expect((await get("/api/trpc/auth.me", "198.51.100.20")).status).toBe(429);
+    const otherIp = await get("/api/trpc/auth.me", "198.51.100.21");
+    expect(otherIp.status).toBe(200);
+    expect(otherIp.headers["ratelimit-remaining"]).toBe("119");
+  });
+
+  it("maneja IPv6 agrupando su /56 y separando subredes distintas", async () => {
+    await repeat("/api/trpc/auth.me", 120, 200, "2001:db8:1234:5600::1");
+    expect((await get("/api/trpc/auth.me", "2001:db8:1234:56ff::2")).status).toBe(429);
+    const otherSubnet = await get("/api/trpc/auth.me", "2001:db8:1234:5700::1");
+    expect(otherSubnet.status).toBe(200);
+    expect(otherSubnet.headers["ratelimit-remaining"]).toBe("119");
+  });
+
+  it("no permite evadir el contador cambiando cookie, token o User-Agent", async () => {
+    await repeat("/api/contact", 3);
+    expectBlocked(await get("/api/contact", defaultIp, {
+      "user-agent": "another-client",
+      cookie: "session=client-controlled-value",
+      authorization: "Bearer client-controlled-value",
+      "x-client-id": "another-client",
+    }), 3, 3600, "1 hora");
+  });
+
+  it("no acepta X-Forwarded-For de un origen que Express no considera proxy de confianza", async () => {
+    await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    await startHttpFixture(false);
+    await repeat("/api/contact", 3, 200, "198.51.100.30");
+    expectBlocked(await get("/api/contact", "198.51.100.31"), 3, 3600, "1 hora");
+  });
+
+  it("descuenta éxitos y redirects de auth, pero conserva 30 fallos/15 min en producción", async () => {
+    await repeat("/api/oauth/callback", 40);
+    await repeat("/api/oauth/callback?result=redirect", 40, 302);
+    const firstFailure = await get("/api/oauth/callback?result=fail");
+    expect(firstFailure.status).toBe(401);
+    expect(firstFailure.headers["ratelimit-remaining"]).toBe("29");
+    await repeat("/api/oauth/callback?result=fail", 29, 401);
+    expectBlocked(await get("/api/oauth/callback"), 30, 900, "15 minutos");
+  });
+
+  it("cuenta peticiones concurrentes sin conceder más de N", async () => {
+    const results = await Promise.all(Array.from({ length: 11 }, () => get("/api/export")));
+    expect(results.filter((result) => result.status === 200)).toHaveLength(10);
+    expect(results.filter((result) => result.status === 429)).toHaveLength(1);
+    expectBlocked(results.find((result) => result.status === 429)!, 10, 600, "10 minutos");
+  });
+
+  it("Retry-After y el cuerpo reflejan el tiempo restante, y la ventana de API se renueva", async () => {
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    await repeat("/api/trpc/auth.me", 120);
+    clock.mockReturnValue(now + 30_000);
+    const blocked = await get("/api/trpc/auth.me");
+    expectBlocked(blocked, 120, 60, "1 minuto");
+    expect(blocked.body.retryAfter).toBe(30);
+    clock.mockReturnValue(now + 60_001);
+    const renewed = await get("/api/trpc/auth.me");
+    expect(renewed.status).toBe(200);
+    expect(renewed.headers["ratelimit-remaining"]).toBe("119");
+  });
+
+  it.each([
+    { name: "global", path: "/api/probe", count: 301, status: 200 },
+    { name: "API", path: "/api/trpc/auth.me", count: 121, status: 200 },
+    { name: "auth", path: "/api/oauth/callback?result=fail", count: 31, status: 401 },
+    { name: "contacto", path: "/api/contact", count: 4, status: 200 },
+    { name: "exportación", path: "/api/export", count: 11, status: 200 },
+  ])("$name se omite en desarrollo y vuelve a proteger en producción", async ({ path, count, status }) => {
+    vi.stubEnv("NODE_ENV", "development");
+    const result = await repeat(path, count, status);
+    expect(result.headers["ratelimit-limit"]).toBeUndefined();
+    vi.stubEnv("NODE_ENV", "production");
+    const firstProduction = await get(path);
+    expect(firstProduction.status).toBe(status);
+    expect(firstProduction.headers["ratelimit-remaining"]).toBe(String(count - 2));
+    await repeat(path, count - 2, status);
+    expect((await get(path)).status).toBe(429);
   });
 });

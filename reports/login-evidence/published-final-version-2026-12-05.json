@@ -1,0 +1,23 @@
+{
+  "checked_at": "2026-12-05T22:28:19.541Z",
+  "url": "https://nom035mood-32dy4ksx.manus.space/dashboard",
+  "checkpoint": "b6b60f19",
+  "version": {"timestamp": 1796509143374, "version": "fe44965c"},
+  "matches_local_version_file": true,
+  "version_status": 200,
+  "auth_status": 200,
+  "authenticated": true,
+  "rate_limit_policy": "120;w=60",
+  "rate_limit_remaining": "112",
+  "root_mounted": true,
+  "static_fallback_visible": false,
+  "navigation_redirect_count": 0,
+  "navigation_response_status": 200,
+  "navigation_type": "navigate",
+  "e2e_uninterrupted": "not yet verified",
+  "non_auth_failed_resources_observed": [
+    {"path": "/manifest.webmanifest", "status": 401},
+    {"path": "/api/trpc/webVitals.record", "status": 415}
+  ],
+  "personal_data_included": false
+}

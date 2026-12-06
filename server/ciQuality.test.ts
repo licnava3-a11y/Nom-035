@@ -19,6 +19,9 @@ describe("canalización de calidad", () => {
     expect(workflow).toContain("image: mysql:8.4");
     expect(workflow).toContain("DATABASE_URL: mysql://root:root@127.0.0.1:3306/nom035_test");
     expect(workflow).toContain("pnpm drizzle-kit push --force");
+    expect(workflow).toContain("runs-on: ubuntu-24.04");
+    expect(workflow).toContain("pnpm exec playwright install --with-deps chromium webkit");
+    expect(workflow.indexOf("pnpm exec playwright install")).toBeLessThan(workflow.indexOf("pnpm test:ci"));
     expect(workflow.indexOf("pnpm/action-setup@v4")).toBeLessThan(workflow.indexOf("actions/setup-node@v4"));
     expect(workflow).not.toMatch(/pnpm\/action-setup@v4[\s\S]{0,160}version:\s*10/);
     expect(packageJson.scripts["test:ci"]).toContain("--maxWorkers=1");

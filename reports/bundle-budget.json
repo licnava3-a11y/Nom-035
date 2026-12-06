@@ -1,1924 +1,2385 @@
 {
-  "generatedAt": "2026-08-17T01:20:46.312Z",
+  "generatedAt": "2026-12-06T09:09:56.111Z",
   "budgetBytes": 921600,
-  "assetCount": 318,
-  "totalBytes": 25124078,
-  "totalGzipBytes": 3753056,
+  "assetCount": 395,
+  "totalBytes": 8479144,
+  "totalGzipBytes": 2509906,
   "oversizedAssets": [
-    "dist/public/assets/vendor-graph-layout-CIt0EtGt.js",
-    "dist/public/assets/vendor-export-Bo40muEw.js",
-    "dist/public/assets/vendor-charts-CUlnfr0p.js",
-    "dist/public/assets/vendor-misc-BuKk9rZO.js",
-    "dist/public/assets/vendor-react-_55IQ9pF.js"
+    "dist/public/assets/elk.bundled-C2O11m6A.js"
   ],
+  "xlsxAssets": [],
   "assets": [
     {
-      "file": "dist/public/assets/vendor-graph-layout-CIt0EtGt.js",
-      "bytes": 3311888,
-      "gzipBytes": 569028,
+      "file": "dist/public/assets/elk.bundled-C2O11m6A.js",
+      "bytes": 1457415,
+      "gzipBytes": 444224,
       "exceedsBudget": true
     },
     {
-      "file": "dist/public/assets/vendor-export-Bo40muEw.js",
-      "bytes": 1423484,
-      "gzipBytes": 334067,
-      "exceedsBudget": true
-    },
-    {
-      "file": "dist/public/assets/vendor-charts-CUlnfr0p.js",
-      "bytes": 1347010,
-      "gzipBytes": 261327,
-      "exceedsBudget": true
-    },
-    {
-      "file": "dist/public/assets/vendor-misc-BuKk9rZO.js",
-      "bytes": 1344520,
-      "gzipBytes": 286536,
-      "exceedsBudget": true
-    },
-    {
-      "file": "dist/public/assets/vendor-react-_55IQ9pF.js",
-      "bytes": 1047705,
-      "gzipBytes": 184938,
-      "exceedsBudget": true
-    },
-    {
-      "file": "dist/public/assets/vendor-docx-DwaoF0P4.js",
-      "bytes": 667075,
-      "gzipBytes": 131473,
+      "file": "dist/public/assets/index-CpPc_16N.js",
+      "bytes": 786594,
+      "gzipBytes": 238654,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/index-BXaUrJUV.js",
-      "bytes": 649730,
-      "gzipBytes": 74565,
+      "file": "dist/public/assets/xlsx-CNerDvZX.js",
+      "bytes": 429191,
+      "gzipBytes": 142940,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/vendor-html2img-Ddj6fYxn.js",
-      "bytes": 376811,
-      "gzipBytes": 70450,
+      "file": "dist/public/assets/jspdf.es.min-Bd12-Vg2.js",
+      "bytes": 386463,
+      "gzipBytes": 126421,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/vendor-radix-BPBFrHDl.js",
-      "bytes": 303846,
-      "gzipBytes": 55230,
+      "file": "dist/public/assets/generateCategoricalChart-DK_VRQQV.js",
+      "bytes": 374180,
+      "gzipBytes": 101736,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Dashboard-ByhQrzPC.js",
-      "bytes": 271672,
-      "gzipBytes": 23194,
+      "file": "dist/public/assets/index-D_rPwavZ.js",
+      "bytes": 347580,
+      "gzipBytes": 101990,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/EmployeeProfile-B-8wKx4L.js",
-      "bytes": 244902,
-      "gzipBytes": 27976,
+      "file": "dist/public/assets/index-C1wXqvqo.css",
+      "bytes": 216690,
+      "gzipBytes": 31086,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/CommitteeOperatingRules-DU6b0jkh.js",
-      "bytes": 239866,
-      "gzipBytes": 24882,
+      "file": "dist/public/assets/chart-D-54dBRP.js",
+      "bytes": 208404,
+      "gzipBytes": 71621,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/JobPositions-DvDPvWfF.js",
-      "bytes": 221643,
-      "gzipBytes": 27519,
+      "file": "dist/public/assets/html2canvas.esm-DXEQVQnt.js",
+      "bytes": 201041,
+      "gzipBytes": 47431,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/index-BmgYVcW6.css",
-      "bytes": 216532,
-      "gzipBytes": 31061,
+      "file": "dist/public/assets/OrganizationChart-jv8VkTdR.js",
+      "bytes": 166819,
+      "gzipBytes": 54192,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/DC3Manager-DUBn8oEg.js",
-      "bytes": 202686,
-      "gzipBytes": 22665,
+      "file": "dist/public/assets/index.es-DV42pWfV.js",
+      "bytes": 158619,
+      "gzipBytes": 52951,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/vendor-trpc-w7tIt2E4.js",
-      "bytes": 201828,
-      "gzipBytes": 37628,
+      "file": "dist/public/assets/SkillsMatrix-Qi6f0gYH.js",
+      "bytes": 122729,
+      "gzipBytes": 38547,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ExitInterviews-DwuWi8Hh.js",
-      "bytes": 155152,
-      "gzipBytes": 18764,
+      "file": "dist/public/assets/Dashboard-D7Ql2Pu-.js",
+      "bytes": 100108,
+      "gzipBytes": 25380,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/vendor-jszip-BJ-p4iWP.js",
-      "bytes": 149924,
-      "gzipBytes": 33583,
+      "file": "dist/public/assets/EmployeeProfile-CgjqWxWM.js",
+      "bytes": 70726,
+      "gzipBytes": 17007,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/CorrectiveActions-kc-4b4bg.js",
-      "bytes": 142874,
-      "gzipBytes": 13263,
+      "file": "dist/public/assets/JobPositions-DDoN_-qU.js",
+      "bytes": 70177,
+      "gzipBytes": 17786,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/vendor-dates-CXVjR0eg.js",
-      "bytes": 141014,
-      "gzipBytes": 28007,
+      "file": "dist/public/assets/EmployeeDocuments-BITF7J9E.js",
+      "bytes": 68925,
+      "gzipBytes": 19572,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Nom035Matrix-C6fiNdct.js",
-      "bytes": 134603,
-      "gzipBytes": 17265,
+      "file": "dist/public/assets/CommitteeOperatingRules-C3OOJijX.js",
+      "bytes": 57533,
+      "gzipBytes": 14826,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/LegalDocGenerator-DxfG66Qm.js",
-      "bytes": 126831,
-      "gzipBytes": 17229,
+      "file": "dist/public/assets/DC3Manager-BDlqY_ao.js",
+      "bytes": 51411,
+      "gzipBytes": 12985,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ClinicalRecords-DGjuztRO.js",
-      "bytes": 124801,
-      "gzipBytes": 13751,
+      "file": "dist/public/assets/calendar-Bks9zfjy.js",
+      "bytes": 47251,
+      "gzipBytes": 14741,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/InternalMailbox-C5GUNjZ9.js",
-      "bytes": 120240,
-      "gzipBytes": 14677,
+      "file": "dist/public/assets/LegalDocGenerator-BwBRH12u.js",
+      "bytes": 42258,
+      "gzipBytes": 11384,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ExecutiveReport-CXViv8gR.js",
-      "bytes": 119028,
-      "gzipBytes": 14762,
+      "file": "dist/public/assets/ExitInterviews-Cqy9xLHw.js",
+      "bytes": 40785,
+      "gzipBytes": 11191,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/VacationManagement-DdjImBj0.js",
-      "bytes": 115061,
-      "gzipBytes": 12296,
+      "file": "dist/public/assets/ExecutiveReport-DRWKnOb4.js",
+      "bytes": 39222,
+      "gzipBytes": 9905,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/PsychosocialAIDashboard-Ctq6XGuq.js",
-      "bytes": 109118,
-      "gzipBytes": 9746,
+      "file": "dist/public/assets/Nom035Matrix-jf8s1AV4.js",
+      "bytes": 36643,
+      "gzipBytes": 10029,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/AnnualTrainingPlan-BmFt1et0.js",
-      "bytes": 108830,
-      "gzipBytes": 12237,
+      "file": "dist/public/assets/InternalMailbox-kK_hDgmW.js",
+      "bytes": 36022,
+      "gzipBytes": 9065,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/BuzonComunicacion-B-Ce4aB6.js",
-      "bytes": 107913,
-      "gzipBytes": 11838,
+      "file": "dist/public/assets/Cases-ETRVPVvr.js",
+      "bytes": 35936,
+      "gzipBytes": 11138,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ReportConfigurationPanel-B85AGT3U.js",
-      "bytes": 106780,
-      "gzipBytes": 8037,
+      "file": "dist/public/assets/ClinicalRecords-Cf9GpQ6V.js",
+      "bytes": 32170,
+      "gzipBytes": 8031,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Cases-uyNQdNFc.js",
-      "bytes": 105828,
-      "gzipBytes": 12172,
+      "file": "dist/public/assets/jspdf.plugin.autotable-KFqWVtFs.js",
+      "bytes": 31021,
+      "gzipBytes": 9893,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/vendor-i18n-K8OOq6W9.js",
-      "bytes": 104042,
-      "gzipBytes": 23916,
+      "file": "dist/public/assets/CorrectiveActions-ywqb7Kpy.js",
+      "bytes": 30869,
+      "gzipBytes": 6861,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/CasesManagement-QAsq6Tqx.js",
-      "bytes": 101074,
-      "gzipBytes": 10598,
+      "file": "dist/public/assets/VacationManagement-CdpULrc7.js",
+      "bytes": 30113,
+      "gzipBytes": 6779,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/CommitteeModule-SB53SjzF.js",
-      "bytes": 100334,
-      "gzipBytes": 9096,
+      "file": "dist/public/assets/MailboxForm-CzCXYRDM.js",
+      "bytes": 30102,
+      "gzipBytes": 10966,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/DepartmentMetrics-Dhynps2a.js",
-      "bytes": 95760,
-      "gzipBytes": 8859,
+      "file": "dist/public/assets/AnnualTrainingPlan-CX5F0XSC.js",
+      "bytes": 29069,
+      "gzipBytes": 7655,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/KPIDashboard-DNmOs8rl.js",
-      "bytes": 92709,
-      "gzipBytes": 11120,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SMTPConfig-BmyENI9C.js",
-      "bytes": 92080,
-      "gzipBytes": 9322,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/LegalPortada-DZFieq6r.js",
-      "bytes": 91954,
-      "gzipBytes": 10452,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/CommitteeMinutesManagement-U1l585uJ.js",
-      "bytes": 91736,
-      "gzipBytes": 9670,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/CommitteeAnnualReports-DtTcBx8e.js",
-      "bytes": 88988,
-      "gzipBytes": 8001,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/InterventionImpactDashboard-ED2YSkMP.js",
-      "bytes": 86822,
-      "gzipBytes": 8406,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SuperAdminPanel-CIVyD73j.js",
-      "bytes": 86638,
-      "gzipBytes": 8636,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/RecommendationsTracking-hK74YXSo.js",
-      "bytes": 85967,
-      "gzipBytes": 7162,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SkillsMatrixSnapshots-Dr4c27mj.js",
-      "bytes": 85174,
-      "gzipBytes": 7963,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/InternalComms-CyS5Z0fV.js",
-      "bytes": 84957,
-      "gzipBytes": 8284,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/EarlyWarnings-BUfekU85.js",
-      "bytes": 84684,
-      "gzipBytes": 6491,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/TokensDashboard-MZ4-uTfp.js",
-      "bytes": 83402,
-      "gzipBytes": 8138,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DocumentActaFinalResultados-B762WzmC.js",
-      "bytes": 80731,
-      "gzipBytes": 7378,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Nom035AdminPanel-CAfYwv-_.js",
-      "bytes": 80077,
-      "gzipBytes": 7546,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SkillsMatrix-DD15QAOO.js",
-      "bytes": 79668,
-      "gzipBytes": 12107,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/CompanySettings-DUEl4vvi.js",
-      "bytes": 79229,
-      "gzipBytes": 7886,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/AlertHistory-CUalezjp.js",
-      "bytes": 79072,
-      "gzipBytes": 10326,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Nom035ComplianceDashboard-C-1T9RKs.js",
-      "bytes": 77222,
-      "gzipBytes": 8457,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/RetentionConsolidatedDashboard-BBRJLx-N.js",
-      "bytes": 76757,
-      "gzipBytes": 6771,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/PostCaseSurveysDashboard-JxN1otQv.js",
-      "bytes": 75753,
-      "gzipBytes": 8689,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/AlertsCentralDashboard-BaBDql32.js",
-      "bytes": 74112,
-      "gzipBytes": 7678,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Resources-CmqfvTRB.js",
-      "bytes": 73150,
-      "gzipBytes": 8235,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/vendor-ui-extra-NLWGYfpS.js",
-      "bytes": 72499,
-      "gzipBytes": 17035,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/EmployeeNew-DReD7eo9.js",
-      "bytes": 72494,
-      "gzipBytes": 9008,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DepartmentManagement-Cd9YTeUu.js",
-      "bytes": 72310,
-      "gzipBytes": 7742,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SurveyAdmin-BAYmn3s_.js",
-      "bytes": 72069,
-      "gzipBytes": 6698,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Positions-DcZ4qseH.js",
-      "bytes": 71217,
-      "gzipBytes": 7675,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SalaryEquityDashboard-CfgbgJON.js",
-      "bytes": 70486,
-      "gzipBytes": 5683,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SirceExportHistory-BxG_Eoz4.js",
-      "bytes": 69122,
-      "gzipBytes": 7792,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Employees-BQHIH_LB.js",
-      "bytes": 68476,
-      "gzipBytes": 8164,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DispatchesPanel-HSpoAVMH.js",
-      "bytes": 68432,
-      "gzipBytes": 8676,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/OrganizationalCompetenciesManager--fHJSP3u.js",
-      "bytes": 68217,
+      "file": "dist/public/assets/KPIDashboard-DBp0Ah90.js",
+      "bytes": 26380,
       "gzipBytes": 7030,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/vendor-socket-CG7YVIDs.js",
-      "bytes": 67718,
-      "gzipBytes": 16013,
+      "file": "dist/public/assets/browser-BnyI0YlU.js",
+      "bytes": 25507,
+      "gzipBytes": 10020,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/CorrectiveActionPlansManagement-XrcrE4zj.js",
-      "bytes": 67269,
-      "gzipBytes": 6277,
+      "file": "dist/public/assets/LegalPortada-Dj0gaL24.js",
+      "bytes": 25258,
+      "gzipBytes": 7130,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/MinuteRecipients-DfL1QgQ3.js",
-      "bytes": 67099,
-      "gzipBytes": 8093,
+      "file": "dist/public/assets/BuzonComunicacion-DKacjJ_d.js",
+      "bytes": 24805,
+      "gzipBytes": 6553,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/IntelligentAlertsDashboard-SRf0whuJ.js",
-      "bytes": 66226,
-      "gzipBytes": 5761,
+      "file": "dist/public/assets/AlertHistory-Cptac0Lt.js",
+      "bytes": 24492,
+      "gzipBytes": 7684,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/JobApplication-BZGin_Re.js",
-      "bytes": 65787,
-      "gzipBytes": 7091,
+      "file": "dist/public/assets/CasesManagement-DExTnnQF.js",
+      "bytes": 24092,
+      "gzipBytes": 6077,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/HRIntegration-B4X2jeYs.js",
-      "bytes": 65731,
-      "gzipBytes": 7603,
+      "file": "dist/public/assets/PsychosocialAIDashboard-CnRPgQlG.js",
+      "bytes": 22992,
+      "gzipBytes": 5294,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/CommitteeTrainingsManagement-DaoSefcY.js",
-      "bytes": 65208,
-      "gzipBytes": 5617,
+      "file": "dist/public/assets/SMTPConfig-nPvVULzR.js",
+      "bytes": 22523,
+      "gzipBytes": 5717,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/TrainingROIDashboard-kGN430jN.js",
-      "bytes": 65120,
-      "gzipBytes": 6052,
+      "file": "dist/public/assets/ReportTemplates-DNMwVfeD.js",
+      "bytes": 22510,
+      "gzipBytes": 7539,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/SurveyPeriodsManager-w8POwcQt.js",
-      "bytes": 64898,
-      "gzipBytes": 6583,
+      "file": "dist/public/assets/purify.es-Bzr520pe.js",
+      "bytes": 22449,
+      "gzipBytes": 8627,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/NOM035DetailedReport-BUtAE1hV.js",
-      "bytes": 64614,
-      "gzipBytes": 8683,
+      "file": "dist/public/assets/CommitteeModule-QY6KilZw.js",
+      "bytes": 22307,
+      "gzipBytes": 5040,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Policies-X1n9lj3B.js",
-      "bytes": 64376,
-      "gzipBytes": 7083,
+      "file": "dist/public/assets/CommitteeMinutesManagement-CvVmqG9p.js",
+      "bytes": 21638,
+      "gzipBytes": 6160,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/OrganizationChart-0p9QM9Z8.js",
-      "bytes": 63599,
-      "gzipBytes": 8820,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/vendor-forms-BNa6rvmv.js",
-      "bytes": 60140,
-      "gzipBytes": 13041,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/RetentionInterventionsDashboard-Bn0hAuXA.js",
-      "bytes": 59726,
-      "gzipBytes": 5567,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/PerformanceEvaluation360-DpOLs7bC.js",
-      "bytes": 59218,
-      "gzipBytes": 6953,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/vendor-qrcode-BfHVFdZN.js",
-      "bytes": 58889,
-      "gzipBytes": 13198,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/TakeEvaluation-UFwWFdPp.js",
-      "bytes": 56894,
-      "gzipBytes": 6193,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/PermissionAudit-DwiGggOD.js",
-      "bytes": 56533,
-      "gzipBytes": 6255,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/VacationCalendar-CiwT7flz.js",
-      "bytes": 56347,
-      "gzipBytes": 7434,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/RetentionHubDashboard-D351eWuB.js",
-      "bytes": 56125,
-      "gzipBytes": 6163,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SurveysAdminPanel-DR9q7OS6.js",
-      "bytes": 55934,
-      "gzipBytes": 6211,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/AlertAdminDashboard-DT7qC5be.js",
-      "bytes": 55644,
-      "gzipBytes": 6844,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/RolesPermissions-nToD1O3h.js",
-      "bytes": 55481,
-      "gzipBytes": 7016,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/PredictiveCorrelationDashboard-56K4OPf8.js",
-      "bytes": 55403,
-      "gzipBytes": 4378,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SecurityAlerts-wJ1OQSsb.js",
-      "bytes": 55147,
-      "gzipBytes": 5108,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/AnonymousTokens-CvFhGMk1.js",
-      "bytes": 55114,
-      "gzipBytes": 5989,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/ModelPerformanceAlerts-PcIgffyK.js",
-      "bytes": 55108,
-      "gzipBytes": 6373,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/EmployeeEdit-CgK7oPut.js",
-      "bytes": 54935,
-      "gzipBytes": 6345,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/RootCauseAnalysis-BdoYxKAC.js",
-      "bytes": 54617,
-      "gzipBytes": 5827,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/EfirmaSAT-D2PBjmOh.js",
-      "bytes": 54331,
-      "gzipBytes": 5772,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/PayrollCompensationDashboard-hXE4PEVX.js",
-      "bytes": 54308,
-      "gzipBytes": 5321,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/OrganizationalChanges-Dm_712ie.js",
-      "bytes": 54210,
-      "gzipBytes": 6502,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/RecruitmentManagement-8A8hig-Z.js",
-      "bytes": 54174,
-      "gzipBytes": 6107,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/ActionPlan-CyS_e_JM.js",
-      "bytes": 53975,
-      "gzipBytes": 4746,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/FeatureRequests-CLcO-C8-.js",
-      "bytes": 53923,
-      "gzipBytes": 5945,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/BranchComparativeReport-CRL7aBcf.js",
-      "bytes": 53758,
-      "gzipBytes": 5974,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/TrainingCertificates-GzRx6kvl.js",
-      "bytes": 53697,
-      "gzipBytes": 5678,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SentimentAnalysisDashboard-Bi148EFw.js",
-      "bytes": 53243,
-      "gzipBytes": 5928,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/PredictiveTurnoverDashboard-D8EjtN84.js",
-      "bytes": 52713,
-      "gzipBytes": 6075,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/CommitteeTraining-GoV-Kfv3.js",
-      "bytes": 51837,
-      "gzipBytes": 4559,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Settings-DGjr6D3p.js",
-      "bytes": 51196,
-      "gzipBytes": 6031,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/TrainingEvaluationsDashboard-Cg2RaJdR.js",
-      "bytes": 51079,
-      "gzipBytes": 4459,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/CaseDetail-CIW_GgHT.js",
-      "bytes": 51069,
-      "gzipBytes": 5632,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/vendor-icons-DmGAb9f8.js",
-      "bytes": 50963,
-      "gzipBytes": 12465,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DocumentAudit-CB0Av9Xn.js",
-      "bytes": 50962,
-      "gzipBytes": 5448,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Profile-BNq73NdT.js",
-      "bytes": 50585,
-      "gzipBytes": 5034,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/WorkplaceViolenceProtocol-DZa9IGPo.js",
-      "bytes": 49409,
-      "gzipBytes": 5137,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/MeetingMinuteForm-B5B84lM1.js",
-      "bytes": 49273,
-      "gzipBytes": 6145,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SharedReportsHistory-CUoCV7qO.js",
-      "bytes": 48679,
-      "gzipBytes": 4734,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/NumeralsVerification-Bj0nP1FT.js",
-      "bytes": 48653,
-      "gzipBytes": 6502,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/EvidencesFolder-CtlQZGLU.js",
-      "bytes": 48485,
-      "gzipBytes": 5946,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DepartmentalTrends-DcDTKunx.js",
-      "bytes": 48185,
-      "gzipBytes": 5027,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/ClientCompanies-BMx5GvP7.js",
-      "bytes": 48068,
-      "gzipBytes": 5711,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SignatureAudit-BUCvClUH.js",
-      "bytes": 47746,
-      "gzipBytes": 4972,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Tracking-CfqnpPnw.js",
-      "bytes": 47535,
-      "gzipBytes": 5367,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DashboardAdministrativo-h-Jn-wGm.js",
-      "bytes": 47281,
-      "gzipBytes": 6361,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/CSRFViolationsPage-LvxM69Lj.js",
-      "bytes": 47059,
-      "gzipBytes": 4955,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/InterventionPredictionDashboard-wVw6w3On.js",
-      "bytes": 47032,
-      "gzipBytes": 4309,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/TalentDashboard-DCJT4DBz.js",
-      "bytes": 46679,
-      "gzipBytes": 4934,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DeadlineComplianceDashboard-C9-Izyac.js",
-      "bytes": 46664,
-      "gzipBytes": 4764,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/AlertMetricsDashboard-CikeUNaF.js",
-      "bytes": 46038,
-      "gzipBytes": 4556,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/BugReports-CHvu7mhO.js",
-      "bytes": 45839,
-      "gzipBytes": 5702,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/WebVitalsDashboard-D_zo-MQw.js",
-      "bytes": 45613,
-      "gzipBytes": 5271,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DNCDashboard-BOFlbl7p.js",
-      "bytes": 45389,
-      "gzipBytes": 4604,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/FormatCatalog-C7QcZi25.js",
-      "bytes": 44971,
-      "gzipBytes": 5045,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/NineBoxMatrix-CoCFyb2t.js",
-      "bytes": 44867,
-      "gzipBytes": 4826,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/AssessmentsManagement-B8NVVI4w.js",
-      "bytes": 44611,
-      "gzipBytes": 4780,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/InterventionPlans-MbiTRArX.js",
-      "bytes": 43542,
-      "gzipBytes": 4759,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/AuditLogReport-BfXB-4WS.js",
-      "bytes": 43473,
-      "gzipBytes": 5413,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/TrainingDashboard-Bp-0pR__.js",
-      "bytes": 43433,
-      "gzipBytes": 4444,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SurveyApply-D_DIdYQh.js",
-      "bytes": 43201,
-      "gzipBytes": 5779,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/StpsInspections-4bDNprjG.js",
-      "bytes": 43038,
-      "gzipBytes": 5421,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/CareerPlanningDashboard-DrxmcDOX.js",
-      "bytes": 43034,
-      "gzipBytes": 4272,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/CaseAssignment-C0UR8Lff.js",
-      "bytes": 42873,
-      "gzipBytes": 5155,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/BenchmarkingDashboard-BfiOg_7F.js",
-      "bytes": 42850,
-      "gzipBytes": 4700,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/RegulatoryReports-CUOp18bQ.js",
-      "bytes": 42662,
-      "gzipBytes": 4749,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/NotificationSettings-Ck6OckVb.js",
-      "bytes": 41839,
-      "gzipBytes": 4732,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DocumentActaRecorridoNOM019-DRXNXNaa.js",
-      "bytes": 41631,
-      "gzipBytes": 4459,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/CompetenciesDashboard-05PRWYw9.js",
-      "bytes": 41434,
-      "gzipBytes": 4315,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/TokenManagement-BLuPV5vv.js",
-      "bytes": 41415,
-      "gzipBytes": 5107,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Departments-0bSQBLVc.js",
-      "bytes": 40157,
-      "gzipBytes": 4539,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/vendor-dropzone-CPSM0AAH.js",
-      "bytes": 39760,
-      "gzipBytes": 8909,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DC3SignatureManager-CpLY5GVE.js",
-      "bytes": 39301,
-      "gzipBytes": 5070,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/NineBoxGrid-CgjHWqNQ.js",
-      "bytes": 39204,
-      "gzipBytes": 4244,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/ComplianceNOM035Dashboard-c4nwipKQ.js",
-      "bytes": 38950,
-      "gzipBytes": 5298,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/ContractExpirationDashboard-DK4HcP4e.js",
-      "bytes": 38748,
-      "gzipBytes": 5133,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/MyCommitteeTrainings-BhcxDM05.js",
-      "bytes": 38721,
-      "gzipBytes": 4044,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/TrendsCharts-Dzz8Ny9X.js",
-      "bytes": 38681,
-      "gzipBytes": 3710,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/NotificationsHistory-DAox5e8c.js",
-      "bytes": 38671,
-      "gzipBytes": 4141,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/ExpenseRequests-DJtPIK1k.js",
-      "bytes": 38268,
+      "file": "dist/public/assets/ReportConfigurationPanel-DD-1WSrU.js",
+      "bytes": 21494,
       "gzipBytes": 4191,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Dashboard-B7CozmOO.js",
-      "bytes": 38194,
-      "gzipBytes": 4194,
+      "file": "dist/public/assets/DepartmentMetrics-CKcs3ILF.js",
+      "bytes": 21024,
+      "gzipBytes": 4646,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ExecutiveDashboard-CZykSmpk.js",
-      "bytes": 38158,
-      "gzipBytes": 4034,
+      "file": "dist/public/assets/PostCaseSurveysDashboard-Cgjv8FwC.js",
+      "bytes": 20795,
+      "gzipBytes": 5608,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ConsolidatedDashboard-jLry84tr.js",
-      "bytes": 37881,
-      "gzipBytes": 4222,
+      "file": "dist/public/assets/SkillsMatrixSnapshots-D-mqJwVP.js",
+      "bytes": 20576,
+      "gzipBytes": 4613,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/GoogleCalendarSync-DFtreBvV.js",
-      "bytes": 37828,
-      "gzipBytes": 5043,
+      "file": "dist/public/assets/Nom035ComplianceDashboard-BSbZB-kO.js",
+      "bytes": 20149,
+      "gzipBytes": 5092,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Investigations-BkG2Lfdq.js",
-      "bytes": 37337,
-      "gzipBytes": 4178,
+      "file": "dist/public/assets/NOM035DetailedReport-DybOGTMl.js",
+      "bytes": 19833,
+      "gzipBytes": 5940,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/GuideIIResults-B39ldgiP.js",
-      "bytes": 37311,
-      "gzipBytes": 4636,
+      "file": "dist/public/assets/format-C0eHY8nt.js",
+      "bytes": 19774,
+      "gzipBytes": 5692,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ThresholdABTestingDashboard-OKdeu9a2.js",
-      "bytes": 36884,
-      "gzipBytes": 4269,
+      "file": "dist/public/assets/TokensDashboard-B_lqal0k.js",
+      "bytes": 19735,
+      "gzipBytes": 4420,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ScheduledReports-B84_wDTU.js",
-      "bytes": 36763,
-      "gzipBytes": 4236,
+      "file": "dist/public/assets/InterventionImpactDashboard-CfE7b58q.js",
+      "bytes": 19429,
+      "gzipBytes": 5048,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ApprovalCalendarPage-DHnrl2zq.js",
-      "bytes": 36666,
-      "gzipBytes": 4676,
+      "file": "dist/public/assets/TrendsCharts-BRXiwg-6.js",
+      "bytes": 18798,
+      "gzipBytes": 5883,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ClimateAnalysisDashboard-D_n_wOXC.js",
-      "bytes": 36642,
-      "gzipBytes": 4037,
+      "file": "dist/public/assets/InternalComms-C4DaQDLJ.js",
+      "bytes": 18749,
+      "gzipBytes": 4550,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/BranchesManagement-0hSjKLpq.js",
-      "bytes": 36597,
-      "gzipBytes": 4355,
+      "file": "dist/public/assets/DispatchesPanel-CCgv39BG.js",
+      "bytes": 18279,
+      "gzipBytes": 5458,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/TurnoverManagementPanel-D2RC3p8O.js",
-      "bytes": 36509,
-      "gzipBytes": 4258,
+      "file": "dist/public/assets/EmployeeNew-2phCQoYL.js",
+      "bytes": 18259,
+      "gzipBytes": 5490,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/MinuteRecipientHistory-B_Y0w6Hz.js",
-      "bytes": 36361,
-      "gzipBytes": 4527,
+      "file": "dist/public/assets/DocumentActaFinalResultados-CRqRKlpn.js",
+      "bytes": 18157,
+      "gzipBytes": 4230,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/AffirmativeActions-JncrZF9c.js",
-      "bytes": 35899,
-      "gzipBytes": 4192,
+      "file": "dist/public/assets/SuperAdminPanel-DqSIRdcj.js",
+      "bytes": 18010,
+      "gzipBytes": 4614,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/PurchaseOrders-CefutLw3.js",
-      "bytes": 35810,
-      "gzipBytes": 3700,
+      "file": "dist/public/assets/Resources-Cs4M6bgx.js",
+      "bytes": 17888,
+      "gzipBytes": 5020,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Courses-DQcK5xxD.js",
-      "bytes": 35775,
-      "gzipBytes": 4705,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/ReportTemplates-CDWg5bUN.js",
-      "bytes": 35731,
-      "gzipBytes": 4460,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/BuzonConsulta-DFjCzNyC.js",
-      "bytes": 35681,
-      "gzipBytes": 4691,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Payments-MOxvpogH.js",
-      "bytes": 35615,
-      "gzipBytes": 3633,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/ModelThresholdsConfig-o-rJndLn.js",
-      "bytes": 35224,
-      "gzipBytes": 3742,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DC3Verify-BQznvVNQ.js",
-      "bytes": 35058,
-      "gzipBytes": 4012,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SentimentCasesCorrelationDashboard-CnRF4l-i.js",
-      "bytes": 35050,
-      "gzipBytes": 3929,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/EmployeeTermination-DhgRCFEs.js",
-      "bytes": 35037,
-      "gzipBytes": 4813,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SurveySend-BblLpl21.js",
-      "bytes": 34926,
-      "gzipBytes": 4434,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/AlertsDashboard-DYJa3Mwy.js",
-      "bytes": 34888,
-      "gzipBytes": 3459,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/MailboxForm-DrIuEV5O.js",
-      "bytes": 34793,
-      "gzipBytes": 4000,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/TurnoverDashboard-Dfw45Tef.js",
-      "bytes": 34696,
-      "gzipBytes": 4473,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DocumentFormats-BM1-6kOI.js",
-      "bytes": 34666,
-      "gzipBytes": 4481,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/ExternalOfferAlertsDashboard-C0N22ocB.js",
-      "bytes": 34580,
-      "gzipBytes": 3380,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/VacationSeniorityManager-9PbdPS9s.js",
-      "bytes": 34561,
-      "gzipBytes": 4569,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/PredictiveAnalytics-xWnGci8C.js",
-      "bytes": 34486,
-      "gzipBytes": 3597,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/MassSurveyEmail-D6yI8o7n.js",
-      "bytes": 34365,
-      "gzipBytes": 4457,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/AdminJobs-C5B58fqc.js",
-      "bytes": 34283,
-      "gzipBytes": 4417,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Users-1ddfrfjL.js",
-      "bytes": 34057,
-      "gzipBytes": 3554,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/CustomPermissions-BTjSSigk.js",
-      "bytes": 33977,
-      "gzipBytes": 4654,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/QuestionBank-DForChPD.js",
-      "bytes": 33970,
-      "gzipBytes": 4379,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/EmployeeDocuments-xMlaF111.js",
-      "bytes": 33250,
-      "gzipBytes": 4864,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DC3Dashboard-g9ZoEb1B.js",
-      "bytes": 33209,
-      "gzipBytes": 4606,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/DC3RemoteSign-D3gNHtjp.js",
-      "bytes": 33044,
-      "gzipBytes": 4292,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/RetentionAnalytics-Dfx9b22n.js",
-      "bytes": 32913,
+      "file": "dist/public/assets/RecommendationsTracking-D7ozb-Ds.js",
+      "bytes": 17431,
       "gzipBytes": 3572,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/JobMonitoringDashboard-l1bNZvV2.js",
-      "bytes": 32846,
-      "gzipBytes": 3576,
+      "file": "dist/public/assets/OrganizationalCompetenciesManager-X-ExCV8W.js",
+      "bytes": 17402,
+      "gzipBytes": 4248,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/BudgetPlannerDashboard-tiAjCcc0.js",
-      "bytes": 32658,
-      "gzipBytes": 3891,
+      "file": "dist/public/assets/EarlyWarnings-ybiKh7wM.js",
+      "bytes": 17331,
+      "gzipBytes": 3219,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Complaints-BS7YHr8f.js",
-      "bytes": 32563,
-      "gzipBytes": 4096,
+      "file": "dist/public/assets/CommitteeAnnualReports-Bnl7j7H6.js",
+      "bytes": 17252,
+      "gzipBytes": 4150,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ModelRetrainingHistory-fCMrjRg1.js",
-      "bytes": 32443,
-      "gzipBytes": 2977,
+      "file": "dist/public/assets/MinuteRecipients-DI9JLRn_.js",
+      "bytes": 17077,
+      "gzipBytes": 5019,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/SalaryTrendsDashboard-TTytK-4n.js",
-      "bytes": 32319,
-      "gzipBytes": 3302,
+      "file": "dist/public/assets/Nom035AdminPanel-CaMbFi79.js",
+      "bytes": 16951,
+      "gzipBytes": 4146,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/OrganizationDashboard-DLLgWfgn.js",
-      "bytes": 32192,
-      "gzipBytes": 4144,
+      "file": "dist/public/assets/DepartmentManagement-1gSmFViI.js",
+      "bytes": 16848,
+      "gzipBytes": 4571,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/EmployeePortal-DGLx19At.js",
-      "bytes": 32072,
-      "gzipBytes": 3863,
+      "file": "dist/public/assets/HRIntegration-D2iA7VF_.js",
+      "bytes": 16829,
+      "gzipBytes": 4796,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Welcome-B-M2fr9R.js",
-      "bytes": 31902,
-      "gzipBytes": 3768,
+      "file": "dist/public/assets/AlertsCentralDashboard-D9TsfQIy.js",
+      "bytes": 16673,
+      "gzipBytes": 4709,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Recognitions-Dk2PDt_1.js",
-      "bytes": 31716,
-      "gzipBytes": 4299,
+      "file": "dist/public/assets/Employees-CxU_X8cz.js",
+      "bytes": 16652,
+      "gzipBytes": 4767,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/DocumentActaConstitutiva-DkQUSset.js",
-      "bytes": 31231,
-      "gzipBytes": 4055,
+      "file": "dist/public/assets/Positions-oxUxx0Gn.js",
+      "bytes": 16382,
+      "gzipBytes": 4577,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/AgreementsDashboard-aZQ7xENz.js",
-      "bytes": 31221,
-      "gzipBytes": 3366,
+      "file": "dist/public/assets/CompanySettings-Cp25btiH.js",
+      "bytes": 15877,
+      "gzipBytes": 4069,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/DocumentGallery-UwE-WOst.js",
-      "bytes": 31032,
-      "gzipBytes": 3987,
+      "file": "dist/public/assets/SirceExportHistory-C91_tg-y.js",
+      "bytes": 15781,
+      "gzipBytes": 4734,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/SurveyPublicResponse-COOg9cXQ.js",
-      "bytes": 30781,
-      "gzipBytes": 4892,
+      "file": "dist/public/assets/index-C8H0SGWn.js",
+      "bytes": 15221,
+      "gzipBytes": 5269,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ReportsHistory-C9UT2ACx.js",
-      "bytes": 30719,
-      "gzipBytes": 4434,
+      "file": "dist/public/assets/VacationCalendar-BplZajoE.js",
+      "bytes": 14964,
+      "gzipBytes": 4389,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/MassiveImport-BWwB4aC6.js",
-      "bytes": 30679,
-      "gzipBytes": 3463,
+      "file": "dist/public/assets/ModelPerformanceAlerts-De6MKbgn.js",
+      "bytes": 14559,
+      "gzipBytes": 4102,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/EvidenceFolder-C7BTSaGq.js",
-      "bytes": 30653,
-      "gzipBytes": 3535,
+      "file": "dist/public/assets/PolarAngleAxis-Dx2b2g5Q.js",
+      "bytes": 14534,
+      "gzipBytes": 4029,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/MailboxDetail-H5VU_Ewc.js",
-      "bytes": 30548,
-      "gzipBytes": 3724,
+      "file": "dist/public/assets/RecruitmentManagement-B5Op8NbO.js",
+      "bytes": 14497,
+      "gzipBytes": 3763,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Reports-DJFeRXjp.js",
-      "bytes": 30448,
-      "gzipBytes": 3646,
+      "file": "dist/public/assets/BranchComparativeReport-g7dCt4Lo.js",
+      "bytes": 14478,
+      "gzipBytes": 3570,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/RiskAlerts-BCF9jK5j.js",
-      "bytes": 30301,
-      "gzipBytes": 3782,
+      "file": "dist/public/assets/AlertAdminDashboard-D_TCm471.js",
+      "bytes": 14422,
+      "gzipBytes": 4140,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/AlgorithmConfig-OxeuIzqA.js",
-      "bytes": 30077,
-      "gzipBytes": 3302,
+      "file": "dist/public/assets/Policies-DE1UszrS.js",
+      "bytes": 14401,
+      "gzipBytes": 3909,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/SampleSize-C2GaTfAy.js",
-      "bytes": 30037,
-      "gzipBytes": 3119,
+      "file": "dist/public/assets/NumeralsVerification-fkQUTOrI.js",
+      "bytes": 14377,
+      "gzipBytes": 4348,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Committee-Cm6i61TW.js",
-      "bytes": 29790,
-      "gzipBytes": 3791,
+      "file": "dist/public/assets/JobApplication-DJBocP3l.js",
+      "bytes": 14237,
+      "gzipBytes": 4195,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ModelEvolutionDashboard-CkqRfkod.js",
-      "bytes": 29756,
-      "gzipBytes": 3372,
+      "file": "dist/public/assets/PerformanceEvaluation360-DuIoKv0G.js",
+      "bytes": 14155,
+      "gzipBytes": 4111,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/NMX025EvidencesFolder-C8Al10jH.js",
-      "bytes": 29375,
-      "gzipBytes": 4084,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/SalaryGap-CZRvIvun.js",
-      "bytes": 29236,
-      "gzipBytes": 3418,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/NOM037Landing-BPG0gHdG.js",
-      "bytes": 29084,
-      "gzipBytes": 3919,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/Mailbox-CTxnBB1C.js",
-      "bytes": 29082,
-      "gzipBytes": 3571,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/NOM035Landing-Cz9_95-c.js",
-      "bytes": 29081,
-      "gzipBytes": 4066,
-      "exceedsBudget": false
-    },
-    {
-      "file": "dist/public/assets/NOM035Results-D8LF8FSX.js",
-      "bytes": 28873,
+      "file": "dist/public/assets/RetentionConsolidatedDashboard-CCJAYein.js",
+      "bytes": 13952,
       "gzipBytes": 3720,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/DocumentAceptacionCargo-DmgA-JZ0.js",
-      "bytes": 28806,
-      "gzipBytes": 3367,
+      "file": "dist/public/assets/OrganizationalChanges-CwWyYzcp.js",
+      "bytes": 13829,
+      "gzipBytes": 3978,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/DocumentsHistory-CXm-g1SZ.js",
-      "bytes": 28574,
-      "gzipBytes": 3461,
+      "file": "dist/public/assets/TrainingROIDashboard-DSu0e4Jq.js",
+      "bytes": 13774,
+      "gzipBytes": 3418,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/EmployeeTrainingNeeds-C_6-GIgJ.js",
-      "bytes": 28510,
-      "gzipBytes": 3676,
+      "file": "dist/public/assets/EmployeeEdit-DPBPMdRY.js",
+      "bytes": 13532,
+      "gzipBytes": 3828,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/PublicSurveyResponse-l_-nbJdM.js",
-      "bytes": 28138,
-      "gzipBytes": 4301,
+      "file": "dist/public/assets/DashboardAdministrativo-Q6_xve1J.js",
+      "bytes": 13449,
+      "gzipBytes": 4227,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/SurveyResults-Bq72royI.js",
-      "bytes": 28028,
-      "gzipBytes": 3890,
+      "file": "dist/public/assets/SurveyPeriodsManager-BTR3FpyD.js",
+      "bytes": 13317,
+      "gzipBytes": 3592,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/VerifyOperatingRules-BTAjK2jV.js",
-      "bytes": 27829,
-      "gzipBytes": 3124,
+      "file": "dist/public/assets/FeatureRequests-CZH-E6Vn.js",
+      "bytes": 13304,
+      "gzipBytes": 3531,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/PublicSurvey-Bd85ClYA.js",
-      "bytes": 27538,
-      "gzipBytes": 3638,
+      "file": "dist/public/assets/Settings-CxaWjH1I.js",
+      "bytes": 13089,
+      "gzipBytes": 3816,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Committee-Bbi2j2k1.js",
-      "bytes": 27386,
-      "gzipBytes": 3218,
+      "file": "dist/public/assets/ActionPlan-NevnFgQ_.js",
+      "bytes": 13081,
+      "gzipBytes": 2612,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/CommitteeMemberNew-B60rHj6t.js",
-      "bytes": 27005,
-      "gzipBytes": 3674,
+      "file": "dist/public/assets/IntelligentAlertsDashboard-Kl-q_2mc.js",
+      "bytes": 13026,
+      "gzipBytes": 2994,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/QuestionnairePublic-BV1laTuq.js",
-      "bytes": 26970,
-      "gzipBytes": 5106,
+      "file": "dist/public/assets/RetentionHubDashboard-DJnbGBoe.js",
+      "bytes": 13002,
+      "gzipBytes": 3898,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/MeetingMinutes-DShgWsnP.js",
-      "bytes": 26755,
-      "gzipBytes": 3178,
+      "file": "dist/public/assets/SurveyAdmin-CghC-TKA.js",
+      "bytes": 12872,
+      "gzipBytes": 3212,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/TakeExam-CvCrIhc3.js",
-      "bytes": 26743,
-      "gzipBytes": 3845,
+      "file": "dist/public/assets/SurveysAdminPanel-B66EFgbd.js",
+      "bytes": 12854,
+      "gzipBytes": 3669,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ComplianceDashboard-Dd-ZLyiN.js",
-      "bytes": 26386,
-      "gzipBytes": 2810,
+      "file": "dist/public/assets/CorrectiveActionPlansManagement-CQ4kkSoq.js",
+      "bytes": 12804,
+      "gzipBytes": 3403,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Contact-D6I5Gjmq.js",
-      "bytes": 25815,
-      "gzipBytes": 2943,
+      "file": "dist/public/assets/RootCauseAnalysis-DHbHYDao.js",
+      "bytes": 12398,
+      "gzipBytes": 3428,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ApprovalMetrics-BcHEdrti.js",
-      "bytes": 25558,
-      "gzipBytes": 3074,
+      "file": "dist/public/assets/BugReports-CijbwPzC.js",
+      "bytes": 12390,
+      "gzipBytes": 3695,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/SurveyForm-ZBYYfX66.js",
-      "bytes": 25191,
-      "gzipBytes": 3802,
+      "file": "dist/public/assets/TakeEvaluation-_3HhDSrB.js",
+      "bytes": 12390,
+      "gzipBytes": 3467,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/JobProfileManagement-s6M9i02F.js",
-      "bytes": 24855,
-      "gzipBytes": 3256,
+      "file": "dist/public/assets/SalaryEquityDashboard-C987kI1o.js",
+      "bytes": 12380,
+      "gzipBytes": 2960,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ExecutiveReportsPanel-CvjLKbQK.js",
-      "bytes": 24737,
-      "gzipBytes": 3294,
+      "file": "dist/public/assets/PermissionAudit-rRhHZOo9.js",
+      "bytes": 12348,
+      "gzipBytes": 3630,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/PredictiveDashboard-K0BW7P8v.js",
-      "bytes": 24530,
-      "gzipBytes": 3165,
+      "file": "dist/public/assets/SentimentAnalysisDashboard-BxyyXIUk.js",
+      "bytes": 12288,
+      "gzipBytes": 3415,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Policy-0Ud9S4Ag.js",
-      "bytes": 24190,
-      "gzipBytes": 3327,
+      "file": "dist/public/assets/RolesPermissions-DzNZrFV2.js",
+      "bytes": 12268,
+      "gzipBytes": 4115,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/AlgorithmEffectiveness-DG567JaQ.js",
-      "bytes": 23709,
-      "gzipBytes": 2799,
+      "file": "dist/public/assets/ScatterChart-Cj1quvvc.js",
+      "bytes": 12056,
+      "gzipBytes": 3870,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ExamResults-B9lpl-hu.js",
-      "bytes": 23676,
-      "gzipBytes": 2845,
+      "file": "dist/public/assets/CommitteeTrainingsManagement-ieC_o0RN.js",
+      "bytes": 11963,
+      "gzipBytes": 2976,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/CasesMetrics-1eio6GpS.js",
-      "bytes": 23487,
-      "gzipBytes": 3567,
+      "file": "dist/public/assets/MeetingMinuteForm-s63TgdP_.js",
+      "bytes": 11905,
+      "gzipBytes": 3798,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/OperatingRules-pYrYEKT6.js",
-      "bytes": 23453,
-      "gzipBytes": 2745,
+      "file": "dist/public/assets/RadarChart-g_DFuzfD.js",
+      "bytes": 11881,
+      "gzipBytes": 3799,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/CompanyVisits-B_h64zQ7.js",
-      "bytes": 23213,
-      "gzipBytes": 2328,
+      "file": "dist/public/assets/EfirmaSAT-DlFHCoAc.js",
+      "bytes": 11727,
+      "gzipBytes": 3300,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/AnonymousSurveyAccess-BLVqC508.js",
-      "bytes": 23019,
-      "gzipBytes": 3238,
+      "file": "dist/public/assets/PayrollCompensationDashboard-C5tmHDfn.js",
+      "bytes": 11652,
+      "gzipBytes": 3082,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/EmployeeCompetencyEvaluation--bXrP_ZT.js",
-      "bytes": 23010,
-      "gzipBytes": 3688,
+      "file": "dist/public/assets/PredictiveTurnoverDashboard-KCIfeQrP.js",
+      "bytes": 11617,
+      "gzipBytes": 3485,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/VerifyReport-DXugtpvi.js",
-      "bytes": 22598,
-      "gzipBytes": 2591,
+      "file": "dist/public/assets/ClientCompanies-C8qunIN-.js",
+      "bytes": 11616,
+      "gzipBytes": 3502,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/PrivacyPolicy-D3fBmp8J.js",
-      "bytes": 22531,
-      "gzipBytes": 3011,
+      "file": "dist/public/assets/PieChart-CFBZ-Hly.js",
+      "bytes": 11604,
+      "gzipBytes": 4305,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/AlertReportsConfig-C6IAAreP.js",
-      "bytes": 22323,
-      "gzipBytes": 3010,
+      "file": "dist/public/assets/AuditLogReport-DV1BAcXv.js",
+      "bytes": 11557,
+      "gzipBytes": 3341,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/TermsOfUse-OvIjYbDv.js",
-      "bytes": 22154,
+      "file": "dist/public/assets/StpsInspections-OMolBa1K.js",
+      "bytes": 11447,
+      "gzipBytes": 3380,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/TrainingEvaluationsDashboard-B2RusaOD.js",
+      "bytes": 11192,
+      "gzipBytes": 2633,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/RetentionInterventionsDashboard-BifYMwLa.js",
+      "bytes": 11186,
+      "gzipBytes": 3081,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/SurveyApply-BNNQ7iT3.js",
+      "bytes": 11155,
+      "gzipBytes": 3338,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/CaseDetail-D2EBOpom.js",
+      "bytes": 11146,
+      "gzipBytes": 3159,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/LineChart-Bp9bIjkB.js",
+      "bytes": 11133,
+      "gzipBytes": 4294,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/AnonymousTokens-DvhlB8YD.js",
+      "bytes": 10998,
+      "gzipBytes": 3298,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Profile-BUGGP6zI.js",
+      "bytes": 10857,
+      "gzipBytes": 2877,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/AlertMetricsDashboard-C4RFlwNn.js",
+      "bytes": 10841,
+      "gzipBytes": 2730,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/DeadlineComplianceDashboard-gUr_h9TE.js",
+      "bytes": 10748,
+      "gzipBytes": 2869,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/WebVitalsDashboard-PZc4HH0q.js",
+      "bytes": 10732,
+      "gzipBytes": 3347,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Tracking-DPN16qXO.js",
+      "bytes": 10723,
+      "gzipBytes": 3132,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/DNCDashboard-CsqF8SdX.js",
+      "bytes": 10657,
+      "gzipBytes": 2602,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ContractExpirationDashboard-C4cqfmOm.js",
+      "bytes": 10568,
+      "gzipBytes": 3313,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/EvidencesFolder-BYwTnw-9.js",
+      "bytes": 10556,
+      "gzipBytes": 3428,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/TrainingCertificates-DZ5sUOPx.js",
+      "bytes": 10386,
+      "gzipBytes": 3002,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/FormatCatalog-CmK-5Mda.js",
+      "bytes": 10254,
+      "gzipBytes": 2937,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Welcome-U9XETB2g.js",
+      "bytes": 10253,
+      "gzipBytes": 2410,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/DocumentAudit-Dza-GrU-.js",
+      "bytes": 10220,
       "gzipBytes": 2986,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ComplianceChecklist-CJOszkGA.js",
-      "bytes": 21287,
-      "gzipBytes": 3206,
+      "file": "dist/public/assets/DepartmentalTrends-CNyEEVGt.js",
+      "bytes": 10134,
+      "gzipBytes": 2893,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/NOM035Questionnaire-DzHSvuKZ.js",
-      "bytes": 21213,
-      "gzipBytes": 3349,
+      "file": "dist/public/assets/SecurityAlerts-5vdhVcHB.js",
+      "bytes": 10099,
+      "gzipBytes": 2687,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/MyMailbox-BSGO_813.js",
-      "bytes": 20816,
-      "gzipBytes": 3285,
+      "file": "dist/public/assets/PredictiveCorrelationDashboard-DO1FeH4B.js",
+      "bytes": 10092,
+      "gzipBytes": 2277,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/vendor-signature-BwrqTXI5.js",
-      "bytes": 20658,
-      "gzipBytes": 5307,
+      "file": "dist/public/assets/TalentDashboard-DXsch1B2.js",
+      "bytes": 10068,
+      "gzipBytes": 2777,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/CommitteeMemberProfile-8s9bzqhq.js",
-      "bytes": 20556,
-      "gzipBytes": 2212,
+      "file": "dist/public/assets/Dashboard-DWaMYWMr.js",
+      "bytes": 10009,
+      "gzipBytes": 2737,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Evaluations-BFvxURTk.js",
-      "bytes": 20184,
-      "gzipBytes": 2328,
+      "file": "dist/public/assets/CompetenciesDashboard-CC3T-nLt.js",
+      "bytes": 9839,
+      "gzipBytes": 2510,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/RiskAnalysis-Ds9Rtt1L.js",
-      "bytes": 20180,
-      "gzipBytes": 3095,
+      "file": "dist/public/assets/SharedReportsHistory-BzbAwe6g.js",
+      "bytes": 9740,
+      "gzipBytes": 2678,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Compliance-7bx7BizK.js",
-      "bytes": 20066,
-      "gzipBytes": 2492,
+      "file": "dist/public/assets/NotificationSettings-Wt93ZbgC.js",
+      "bytes": 9715,
+      "gzipBytes": 2904,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/DepartmentSelector-DNy1iFak.js",
-      "bytes": 19698,
-      "gzipBytes": 4030,
+      "file": "dist/public/assets/WorkplaceViolenceProtocol-D7vo6EVs.js",
+      "bytes": 9644,
+      "gzipBytes": 2831,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/PositionAcceptance-Wa26uir0.js",
-      "bytes": 19630,
-      "gzipBytes": 3725,
+      "file": "dist/public/assets/DC3Dashboard-BdjMWi3i.js",
+      "bytes": 9641,
+      "gzipBytes": 2908,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Notifications-CiGp95fy.js",
-      "bytes": 19551,
-      "gzipBytes": 2754,
+      "file": "dist/public/assets/VacationSeniorityManager-Ce6EPC6M.js",
+      "bytes": 9592,
+      "gzipBytes": 2880,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ConstitutiveAct-LtsnRMfO.js",
-      "bytes": 18847,
-      "gzipBytes": 2457,
+      "file": "dist/public/assets/GoogleCalendarSync-B13QunpN.js",
+      "bytes": 9585,
+      "gzipBytes": 3141,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/AlertThresholdsConfig-D8X-3e9k.js",
-      "bytes": 17349,
-      "gzipBytes": 2736,
+      "file": "dist/public/assets/SurveyPublicResponse-vS4IRJPu.js",
+      "bytes": 9575,
+      "gzipBytes": 3272,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/vendor-monaco-DfLSDLni.js",
-      "bytes": 17317,
-      "gzipBytes": 5304,
+      "file": "dist/public/assets/DC3SignatureManager-D0Dhk962.js",
+      "bytes": 9571,
+      "gzipBytes": 3107,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/SignatureTest-DBN8RhIY.js",
-      "bytes": 16578,
-      "gzipBytes": 2641,
+      "file": "dist/public/assets/CaseAssignment-b_veV-i7.js",
+      "bytes": 9560,
+      "gzipBytes": 2791,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/DocumentFuncionesComite-lUpmrMxO.js",
-      "bytes": 16452,
-      "gzipBytes": 2679,
+      "file": "dist/public/assets/TrainingDashboard-DCo83uwc.js",
+      "bytes": 9520,
+      "gzipBytes": 2546,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/TestDataSeeder-wqOiwU-f.js",
-      "bytes": 16080,
-      "gzipBytes": 2174,
+      "file": "dist/public/assets/AssessmentsManagement-tu-UKGKq.js",
+      "bytes": 9515,
+      "gzipBytes": 2875,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/CommitteeMemberEdit-CXsjNvZa.js",
-      "bytes": 16047,
-      "gzipBytes": 2360,
+      "file": "dist/public/assets/TokenManagement-BZ8F-9Dz.js",
+      "bytes": 9385,
+      "gzipBytes": 3105,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/NotificationsDashboard-DqPfL8ZM.js",
-      "bytes": 15831,
-      "gzipBytes": 2581,
+      "file": "dist/public/assets/Courses-DIBfFWzU.js",
+      "bytes": 9310,
+      "gzipBytes": 2831,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/SignaturePad-W0pcaI9T.js",
-      "bytes": 14509,
-      "gzipBytes": 2565,
+      "file": "dist/public/assets/CSRFViolationsPage-Chd7bZgc.js",
+      "bytes": 9308,
+      "gzipBytes": 2824,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/PDFViewer-D8mEMHmW.js",
-      "bytes": 12688,
-      "gzipBytes": 1939,
+      "file": "dist/public/assets/SignatureAudit-F870JIgv.js",
+      "bytes": 9271,
+      "gzipBytes": 2702,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Surveys-BlVb8dKb.js",
-      "bytes": 12306,
-      "gzipBytes": 1999,
+      "file": "dist/public/assets/ComplianceNOM035Dashboard-DM4erG_J.js",
+      "bytes": 9253,
+      "gzipBytes": 3069,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/LoginError-BFU9o_Xb.js",
-      "bytes": 12040,
-      "gzipBytes": 2342,
+      "file": "dist/public/assets/BenchmarkingDashboard-BN3r7A-0.js",
+      "bytes": 9242,
+      "gzipBytes": 2707,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Prevention-C71Nv3EB.js",
-      "bytes": 11775,
-      "gzipBytes": 2039,
+      "file": "dist/public/assets/DC3RemoteSign-BpQ0joCI.js",
+      "bytes": 9164,
+      "gzipBytes": 2735,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/DateRangeFilter-DPda02o6.js",
-      "bytes": 10135,
-      "gzipBytes": 1941,
+      "file": "dist/public/assets/QuestionnairePublic-ouQi9nDd.js",
+      "bytes": 9075,
+      "gzipBytes": 3576,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/input-with-validation-ohAiB34o.js",
-      "bytes": 10049,
-      "gzipBytes": 2293,
+      "file": "dist/public/assets/CommitteeTraining-CTRDMxdX.js",
+      "bytes": 9067,
+      "gzipBytes": 2434,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Pagination-BD_V2xcu.js",
-      "bytes": 9722,
-      "gzipBytes": 1374,
+      "file": "dist/public/assets/TurnoverDashboard-But2mqDn.js",
+      "bytes": 9023,
+      "gzipBytes": 3034,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/calendar-CWp_hVV8.js",
-      "bytes": 9387,
-      "gzipBytes": 2216,
+      "file": "dist/public/assets/DocumentActaRecorridoNOM019-MMMzfr7d.js",
+      "bytes": 9014,
+      "gzipBytes": 2666,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Documents-BXOzviXu.js",
-      "bytes": 9153,
-      "gzipBytes": 1804,
+      "file": "dist/public/assets/NineBoxMatrix-BcxVe8km.js",
+      "bytes": 8979,
+      "gzipBytes": 2610,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/LandingPage-B3j2vcFC.js",
-      "bytes": 8513,
-      "gzipBytes": 1718,
+      "file": "dist/public/assets/EmployeeTermination-DjcgOOFL.js",
+      "bytes": 8976,
+      "gzipBytes": 2942,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/SignatureCanvas-B5_GToCE.js",
-      "bytes": 7990,
-      "gzipBytes": 1607,
+      "file": "dist/public/assets/Departments-DJeAd0on.js",
+      "bytes": 8969,
+      "gzipBytes": 2674,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/vendor-flow-B5DZHykP.css",
+      "file": "dist/public/assets/InterventionPlans-xBWAr52h.js",
+      "bytes": 8942,
+      "gzipBytes": 2574,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/MinuteRecipientHistory-A8hiAS7z.js",
+      "bytes": 8900,
+      "gzipBytes": 2762,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ConsolidatedDashboard-CJvLl1ga.js",
+      "bytes": 8895,
+      "gzipBytes": 2575,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ExpenseRequests-8srhnto9.js",
+      "bytes": 8831,
+      "gzipBytes": 2701,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/NineBoxGrid-YdrOcAWp.js",
+      "bytes": 8803,
+      "gzipBytes": 2394,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/InterventionPredictionDashboard-C1xaZapQ.js",
+      "bytes": 8769,
+      "gzipBytes": 2370,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/slider-Cy_HOSE8.js",
+      "bytes": 8754,
+      "gzipBytes": 3461,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ApprovalCalendarPage-DP0wlh3-.js",
+      "bytes": 8711,
+      "gzipBytes": 2672,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/RegulatoryReports-Bpkpe4MX.js",
+      "bytes": 8650,
+      "gzipBytes": 2659,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/AdminJobs-BDKAK3lc.js",
+      "bytes": 8633,
+      "gzipBytes": 2700,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/GuideIIResults-qYnl2YoB.js",
+      "bytes": 8604,
+      "gzipBytes": 2708,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/CareerPlanningDashboard-CqZaX-F8.js",
+      "bytes": 8596,
+      "gzipBytes": 2382,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/DC3Verify-MFBQZV_P.js",
+      "bytes": 8489,
+      "gzipBytes": 2448,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/NOM035Landing-D022VUdk.js",
+      "bytes": 8476,
+      "gzipBytes": 2672,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/EmployeePortal-DGWsxr1w.js",
+      "bytes": 8389,
+      "gzipBytes": 2394,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/string-Quv1MC-p.js",
+      "bytes": 8378,
+      "gzipBytes": 3585,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/BranchesManagement-DrrvEJns.js",
+      "bytes": 8357,
+      "gzipBytes": 2495,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/CustomPermissions-PN1E7pXV.js",
+      "bytes": 8342,
+      "gzipBytes": 2816,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/BuzonConsulta-BuAcE3CT.js",
+      "bytes": 8322,
+      "gzipBytes": 2720,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/NOM037Landing-W65EfJ5T.js",
+      "bytes": 8297,
+      "gzipBytes": 2537,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/MyCommitteeTrainings-ClwC57rN.js",
+      "bytes": 8228,
+      "gzipBytes": 2239,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/AffirmativeActions-CmZWVKRl.js",
+      "bytes": 8104,
+      "gzipBytes": 2444,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/SurveySend-fIzwQ391.js",
+      "bytes": 8084,
+      "gzipBytes": 2569,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ScheduledReports-C7o746k9.js",
+      "bytes": 8002,
+      "gzipBytes": 2312,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/DocumentFormats-CA3535vD.js",
+      "bytes": 7940,
+      "gzipBytes": 2636,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/DocumentActaConstitutiva-C7__e4k8.js",
+      "bytes": 7919,
+      "gzipBytes": 2525,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/NotificationsHistory-DnjQwZrO.js",
+      "bytes": 7913,
+      "gzipBytes": 2309,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ExecutiveDashboard-ehMb10Ls.js",
+      "bytes": 7903,
+      "gzipBytes": 2437,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/QuestionBank-BB9CmmiV.js",
+      "bytes": 7881,
+      "gzipBytes": 2409,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ModelThresholdsConfig-C73dKp4E.js",
+      "bytes": 7645,
+      "gzipBytes": 2154,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Complaints-Dwcdx9RR.js",
+      "bytes": 7619,
+      "gzipBytes": 2428,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ThresholdABTestingDashboard-CJSrgJ0c.js",
+      "bytes": 7608,
+      "gzipBytes": 2535,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ReportsHistory-BzIhJPHi.js",
+      "bytes": 7588,
+      "gzipBytes": 2699,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/TurnoverManagementPanel-CoX4hIg4.js",
+      "bytes": 7562,
+      "gzipBytes": 2333,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/SentimentCasesCorrelationDashboard-NrW9U4Wv.js",
+      "bytes": 7520,
+      "gzipBytes": 2277,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/OrganizationDashboard-DPmyLKK8.js",
+      "bytes": 7451,
+      "gzipBytes": 2540,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/MassSurveyEmail-DX6jB9Bw.js",
+      "bytes": 7422,
+      "gzipBytes": 2780,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/SurveyResults-BgHW4NjB.js",
+      "bytes": 7383,
+      "gzipBytes": 2418,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Investigations-CgNXTNGZ.js",
+      "bytes": 7352,
+      "gzipBytes": 2363,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/OrganizationChart-B5DZHykP.css",
       "bytes": 7322,
       "gzipBytes": 1603,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/alert-dialog-B4VtEHHZ.js",
-      "bytes": 5793,
-      "gzipBytes": 1137,
+      "file": "dist/public/assets/Reports-92SCpix4.js",
+      "bytes": 7313,
+      "gzipBytes": 2346,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ApplicationSuccess-Ka7WZGYq.js",
-      "bytes": 5409,
-      "gzipBytes": 1298,
+      "file": "dist/public/assets/DocumentGallery-BJis6t9o.js",
+      "bytes": 7204,
+      "gzipBytes": 2429,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ReentryBadge-sih88qpx.js",
-      "bytes": 4659,
-      "gzipBytes": 1099,
+      "file": "dist/public/assets/Recognitions-Bi3O8xYX.js",
+      "bytes": 7147,
+      "gzipBytes": 2513,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ProtectedButton-82hoiE-9.js",
-      "bytes": 4343,
-      "gzipBytes": 1087,
+      "file": "dist/public/assets/Users-B3xjNBGC.js",
+      "bytes": 7118,
+      "gzipBytes": 1911,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/EmptyState-D8-Ifqq-.js",
-      "bytes": 4240,
-      "gzipBytes": 816,
+      "file": "dist/public/assets/webVitals-A5qDniMe.js",
+      "bytes": 7107,
+      "gzipBytes": 2951,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/WhatsAppButton-DSgzZabb.js",
-      "bytes": 3961,
-      "gzipBytes": 1434,
+      "file": "dist/public/assets/ClimateAnalysisDashboard-MwDb3zab.js",
+      "bytes": 7071,
+      "gzipBytes": 2359,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/ConfirmDialog-B0Q7ETt-.js",
-      "bytes": 3674,
-      "gzipBytes": 841,
+      "file": "dist/public/assets/PublicSurvey-BJmgsrcd.js",
+      "bytes": 7034,
+      "gzipBytes": 2094,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/table-BLLWr0ZF.js",
-      "bytes": 3477,
+      "file": "dist/public/assets/RiskAlerts-CYKAeJ2n.js",
+      "bytes": 7031,
+      "gzipBytes": 2121,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/PublicSurveyResponse-CTE0C2nv.js",
+      "bytes": 6982,
+      "gzipBytes": 2638,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/MassiveImport-BL5jD9xJ.js",
+      "bytes": 6981,
+      "gzipBytes": 1940,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Payments-BOyQeIn2.js",
+      "bytes": 6954,
+      "gzipBytes": 1933,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Committee-DjYCYoO8.js",
+      "bytes": 6940,
+      "gzipBytes": 2365,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/EmployeeTrainingNeeds-C05oGTXQ.js",
+      "bytes": 6899,
+      "gzipBytes": 2186,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/SampleSize-CBsx9R0-.js",
+      "bytes": 6892,
+      "gzipBytes": 1890,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/PurchaseOrders-BIg8EHUU.js",
+      "bytes": 6816,
+      "gzipBytes": 1933,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/PredictiveAnalytics-GHoVx2uD.js",
+      "bytes": 6767,
+      "gzipBytes": 2076,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/DepartmentSelector-BdIeYnlP.js",
+      "bytes": 6716,
+      "gzipBytes": 2646,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/RetentionAnalytics-d0NnfKgD.js",
+      "bytes": 6654,
+      "gzipBytes": 2003,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/AlgorithmConfig-BIjGfeyr.js",
+      "bytes": 6647,
+      "gzipBytes": 1865,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/TermsOfUse-BE37H3W0.js",
+      "bytes": 6631,
+      "gzipBytes": 2046,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/AlertsDashboard-DrZvlmXZ.js",
+      "bytes": 6586,
+      "gzipBytes": 1891,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/VerifyOperatingRules-rU_T0ptQ.js",
+      "bytes": 6536,
+      "gzipBytes": 1903,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/SalaryGap-CCFu9qa0.js",
+      "bytes": 6510,
+      "gzipBytes": 1954,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ModelRetrainingHistory--bmSwAfX.js",
+      "bytes": 6484,
+      "gzipBytes": 1618,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/BudgetPlannerDashboard-BYU4Ds6M.js",
+      "bytes": 6481,
+      "gzipBytes": 2173,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/PrivacyPolicy-BdnWIuDW.js",
+      "bytes": 6461,
+      "gzipBytes": 2049,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/MailboxDetail-DZC_NU8w.js",
+      "bytes": 6444,
+      "gzipBytes": 2073,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/JobMonitoringDashboard-CaURVO3k.js",
+      "bytes": 6427,
+      "gzipBytes": 1996,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/NMX025EvidencesFolder-BGGYMc6R.js",
+      "bytes": 6380,
+      "gzipBytes": 2358,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/SalaryTrendsDashboard-SqX_Fpo9.js",
+      "bytes": 6354,
+      "gzipBytes": 1810,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ModelEvolutionDashboard-KY2Pcxmq.js",
+      "bytes": 6300,
+      "gzipBytes": 1952,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/DocumentAceptacionCargo-UdLfTlYt.js",
+      "bytes": 6296,
+      "gzipBytes": 2045,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/MeetingMinutes-BKE32C_V.js",
+      "bytes": 6275,
+      "gzipBytes": 1836,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/TakeExam-BTFEvYZe.js",
+      "bytes": 6269,
+      "gzipBytes": 2261,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Committee-DqAs0QG_.js",
+      "bytes": 6262,
+      "gzipBytes": 1789,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Mailbox-lEl9TZBx.js",
+      "bytes": 6208,
+      "gzipBytes": 2040,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/PredictiveDashboard-B-qrrx9I.js",
+      "bytes": 6160,
+      "gzipBytes": 1980,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/MyMailbox-DHDOZH1e.js",
+      "bytes": 6127,
+      "gzipBytes": 1969,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/NOM035Results-BXKq4j3m.js",
+      "bytes": 6078,
+      "gzipBytes": 2200,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ApprovalMetrics-CzmyHebV.js",
+      "bytes": 6069,
+      "gzipBytes": 1846,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/PositionAcceptance-CEiCG4m4.js",
+      "bytes": 6010,
+      "gzipBytes": 2507,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/EvidenceFolder-l6tYGd3k.js",
+      "bytes": 5997,
+      "gzipBytes": 1975,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/es-_vO5xycA.js",
+      "bytes": 5984,
+      "gzipBytes": 2056,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ExternalOfferAlertsDashboard-CgBn-l9O.js",
+      "bytes": 5890,
+      "gzipBytes": 1744,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/AgreementsDashboard-D7v95dBj.js",
+      "bytes": 5820,
+      "gzipBytes": 1765,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/JobProfileManagement-DV5_uBia.js",
+      "bytes": 5814,
+      "gzipBytes": 1864,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/AnonymousSurveyAccess-DxgZCixr.js",
+      "bytes": 5801,
+      "gzipBytes": 2012,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/CommitteeMemberNew-P-3Vfd5s.js",
+      "bytes": 5778,
+      "gzipBytes": 1960,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/CasesMetrics-C3H4bs2I.js",
+      "bytes": 5764,
+      "gzipBytes": 2256,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/EmployeeCompetencyEvaluation-IVLH0DTF.js",
+      "bytes": 5694,
+      "gzipBytes": 2150,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Policy-DLIOP7El.js",
+      "bytes": 5628,
+      "gzipBytes": 1895,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/AlgorithmEffectiveness-DpUnPYr2.js",
+      "bytes": 5612,
+      "gzipBytes": 1684,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ComplianceDashboard-F6b-7xly.js",
+      "bytes": 5517,
+      "gzipBytes": 1527,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/VerifyReport-37wH9bxE.js",
+      "bytes": 5495,
+      "gzipBytes": 1497,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/DocumentsHistory-Br-Ux9_L.js",
+      "bytes": 5466,
+      "gzipBytes": 1882,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Contact-CKBDKpGQ.js",
+      "bytes": 5389,
+      "gzipBytes": 1668,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ExecutiveReportsPanel-8iiC1acB.js",
+      "bytes": 5365,
+      "gzipBytes": 1978,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/NOM035Questionnaire-Bah_WSzW.js",
+      "bytes": 5165,
+      "gzipBytes": 1971,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ComplianceChecklist-Czr1DTna.js",
+      "bytes": 5077,
+      "gzipBytes": 1891,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/SurveyForm-vMueWqvA.js",
+      "bytes": 5005,
+      "gzipBytes": 1963,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ExamResults-DFLSI0My.js",
+      "bytes": 4991,
+      "gzipBytes": 1617,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/OperatingRules-DYJ3R3BJ.js",
+      "bytes": 4966,
+      "gzipBytes": 1520,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/accordion-Wc-sTJbf.js",
+      "bytes": 4772,
+      "gzipBytes": 1902,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Notifications-DuPL4USC.js",
+      "bytes": 4765,
+      "gzipBytes": 1573,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/DocumentFuncionesComite-CziE3P4P.js",
+      "bytes": 4731,
+      "gzipBytes": 1731,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/CompanyVisits-LozVgPw4.js",
+      "bytes": 4712,
+      "gzipBytes": 1231,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/AlertThresholdsConfig-DzZ-8CWJ.js",
+      "bytes": 4665,
+      "gzipBytes": 1667,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Compliance-BMEoPgdU.js",
+      "bytes": 4646,
+      "gzipBytes": 1439,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/alert-dialog-BAVf3ZlL.js",
+      "bytes": 4644,
+      "gzipBytes": 1674,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/AlertReportsConfig-NMfd9r1u.js",
+      "bytes": 4634,
+      "gzipBytes": 1663,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/RiskAnalysis-DQqr2X36.js",
+      "bytes": 4584,
+      "gzipBytes": 1755,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/CommitteeMemberProfile-BVhViyPV.js",
+      "bytes": 4331,
+      "gzipBytes": 1180,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/NotificationsDashboard-VPAjEkvb.js",
+      "bytes": 4272,
+      "gzipBytes": 1513,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/SignatureTest-DHM2r4Pv.js",
+      "bytes": 4263,
+      "gzipBytes": 1583,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/radio-group-BlvejjUq.js",
+      "bytes": 4157,
+      "gzipBytes": 1872,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Evaluations-aIDD836V.js",
+      "bytes": 4100,
+      "gzipBytes": 1222,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ConstitutiveAct-CUgI3t3l.js",
+      "bytes": 4011,
+      "gzipBytes": 1364,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/SignaturePad-kLqEy8_m.js",
+      "bytes": 3947,
+      "gzipBytes": 1549,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/CommitteeMemberEdit-FnY7GpIu.js",
+      "bytes": 3780,
+      "gzipBytes": 1360,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/TestDataSeeder-CN3e9sT_.js",
+      "bytes": 3631,
+      "gzipBytes": 1314,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/PDFViewer-fDY6Y22b.js",
+      "bytes": 3570,
+      "gzipBytes": 1336,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/input-with-validation-C4Rpg8FA.js",
+      "bytes": 3557,
+      "gzipBytes": 1488,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/LoginError-Bos613-O.js",
+      "bytes": 3473,
+      "gzipBytes": 1478,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/tabs-CRuUy52o.js",
+      "bytes": 3437,
+      "gzipBytes": 1479,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Prevention-5QbNxsZM.js",
+      "bytes": 3134,
+      "gzipBytes": 1195,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Surveys-BJ0_GVkO.js",
+      "bytes": 2799,
+      "gzipBytes": 1069,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/LandingPage-_dXSqvBn.js",
+      "bytes": 2772,
+      "gzipBytes": 1004,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/EmployeeAutofillSelector-DhKhPR4-.js",
+      "bytes": 2708,
+      "gzipBytes": 1259,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/DateRangeFilter-BoFfmzYi.js",
+      "bytes": 2690,
+      "gzipBytes": 1188,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Documents-CmhXdJfc.js",
+      "bytes": 2625,
+      "gzipBytes": 1064,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/switch-PkvhBxch.js",
+      "bytes": 2539,
+      "gzipBytes": 1258,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/SignatureCanvas-CLrbYOv2.js",
+      "bytes": 2437,
+      "gzipBytes": 1036,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/index-CZ82SOBS.js",
+      "bytes": 2166,
+      "gzipBytes": 968,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/Pagination-Cvl53bH1.js",
+      "bytes": 2130,
+      "gzipBytes": 765,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/progress-DaVdGW3p.js",
+      "bytes": 1915,
+      "gzipBytes": 941,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/WhatsAppButton-CSjlris5.js",
+      "bytes": 1896,
+      "gzipBytes": 1059,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/index-CoErXN3z.js",
+      "bytes": 1673,
+      "gzipBytes": 827,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/usePermissions-B6PDx-El.js",
+      "bytes": 1640,
+      "gzipBytes": 716,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ApplicationSuccess-CGclpfB_.js",
+      "bytes": 1558,
       "gzipBytes": 774,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/accordion-BtbLaHhn.js",
-      "bytes": 3369,
-      "gzipBytes": 976,
+      "file": "dist/public/assets/SurveyQuestionCards-BQuHZ2M5.js",
+      "bytes": 1415,
+      "gzipBytes": 710,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/DateRangePicker-CVpCoYve.js",
-      "bytes": 3295,
-      "gzipBytes": 892,
+      "file": "dist/public/assets/auto-BlWK0voy.js",
+      "bytes": 1235,
+      "gzipBytes": 605,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/Breadcrumb-CFvQzIld.js",
-      "bytes": 3210,
-      "gzipBytes": 785,
+      "file": "dist/public/assets/table-Cf4AuGUy.js",
+      "bytes": 1189,
+      "gzipBytes": 468,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/slider-DA_g3bdq.js",
-      "bytes": 3122,
-      "gzipBytes": 991,
+      "file": "dist/public/assets/GuideIII-7GkIjFj5.js",
+      "bytes": 1182,
+      "gzipBytes": 728,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/TableSkeleton-CJau7EbO.js",
-      "bytes": 2949,
-      "gzipBytes": 610,
+      "file": "dist/public/assets/GuideI-Dx2CMDwu.js",
+      "bytes": 1132,
+      "gzipBytes": 713,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/tabs-BB4K5c7D.js",
-      "bytes": 2742,
-      "gzipBytes": 840,
+      "file": "dist/public/assets/GuideII-DTesSAPM.js",
+      "bytes": 1127,
+      "gzipBytes": 705,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/GuideIII-DTgnh-LJ.js",
-      "bytes": 2548,
-      "gzipBytes": 1113,
+      "file": "dist/public/assets/EmptyState-Dc4UPNMG.js",
+      "bytes": 1122,
+      "gzipBytes": 476,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/GuideI-CID2kMYk.js",
-      "bytes": 2483,
-      "gzipBytes": 1097,
+      "file": "dist/public/assets/ReentryBadge-DKwyNWhU.js",
+      "bytes": 1106,
+      "gzipBytes": 598,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/GuideII-4Ix016E5.js",
-      "bytes": 2483,
-      "gzipBytes": 1092,
+      "file": "dist/public/assets/textarea-CCO8HSl4.js",
+      "bytes": 1065,
+      "gzipBytes": 568,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/radio-group-0ujcW305.js",
-      "bytes": 2353,
-      "gzipBytes": 818,
+      "file": "dist/public/assets/alert-BcrZ_jUC.js",
+      "bytes": 1028,
+      "gzipBytes": 516,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/alert-BqLWPRoy.js",
-      "bytes": 2238,
-      "gzipBytes": 785,
+      "file": "dist/public/assets/index-Cm5OtPyH.js",
+      "bytes": 929,
+      "gzipBytes": 563,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/webVitals-BZwGajYV.js",
-      "bytes": 2194,
-      "gzipBytes": 949,
+      "file": "dist/public/assets/ConfirmDialog-aezloayb.js",
+      "bytes": 814,
+      "gzipBytes": 456,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/textarea-mAnYZGEG.js",
-      "bytes": 2015,
-      "gzipBytes": 838,
+      "file": "dist/public/assets/DateRangePicker-o-UrkMrd.js",
+      "bytes": 790,
+      "gzipBytes": 483,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/switch-DPcV9fIr.js",
-      "bytes": 1664,
-      "gzipBytes": 703,
+      "file": "dist/public/assets/Breadcrumb-Dvl2nKJO.js",
+      "bytes": 761,
+      "gzipBytes": 392,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/loading-button-CyeDiChj.js",
-      "bytes": 1246,
-      "gzipBytes": 551,
+      "file": "dist/public/assets/separator-23jfsLEY.js",
+      "bytes": 739,
+      "gzipBytes": 400,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/progress-Bc_GNu2h.js",
-      "bytes": 1223,
-      "gzipBytes": 549,
+      "file": "dist/public/assets/brain-QuKtE3N7.js",
+      "bytes": 731,
+      "gzipBytes": 351,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/separator-Zt_jcD-x.js",
-      "bytes": 875,
-      "gzipBytes": 459,
+      "file": "dist/public/assets/qr-code-BjjDV3JF.js",
+      "bytes": 646,
+      "gzipBytes": 308,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/label-DB5P4LYz.js",
-      "bytes": 823,
-      "gzipBytes": 471,
+      "file": "dist/public/assets/ProtectedButton-vkt4mNE7.js",
+      "bytes": 639,
+      "gzipBytes": 391,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/emptyStates-D5pXeITC.js",
-      "bytes": 686,
-      "gzipBytes": 409,
+      "file": "dist/public/assets/label-DyaPRYoj.js",
+      "bytes": 612,
+      "gzipBytes": 402,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/useDebounce-CbmsMX_z.js",
-      "bytes": 437,
-      "gzipBytes": 246,
+      "file": "dist/public/assets/TableSkeleton-Ce6UJR_b.js",
+      "bytes": 551,
+      "gzipBytes": 293,
       "exceedsBudget": false
     },
     {
-      "file": "dist/public/assets/vendor-flow-CONhkmqu.js",
-      "bytes": 37,
-      "gzipBytes": 57,
+      "file": "dist/public/assets/emptyStates-BKtSlKj9.js",
+      "bytes": 505,
+      "gzipBytes": 336,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/sparkles-hqqc8FGx.js",
+      "bytes": 505,
+      "gzipBytes": 296,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/calendar-days-BWn_XcRd.js",
+      "bytes": 490,
+      "gzipBytes": 261,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/pen-tool-3n2U-XzP.js",
+      "bytes": 467,
+      "gzipBytes": 293,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/trophy-DeFzQkRm.js",
+      "bytes": 462,
+      "gzipBytes": 279,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/tree-palm-DxI0Zp73.js",
+      "bytes": 459,
+      "gzipBytes": 314,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/clipboard-list-C_qiRGpW.js",
+      "bytes": 407,
+      "gzipBytes": 259,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/power-CAVcxYP5.js",
+      "bytes": 396,
+      "gzipBytes": 253,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/file-pen-line-B7CnF-Zf.js",
+      "bytes": 390,
+      "gzipBytes": 261,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/file-spreadsheet-BeKNUAG9.js",
+      "bytes": 372,
+      "gzipBytes": 229,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/layers-kTwAipjm.js",
+      "bytes": 361,
+      "gzipBytes": 234,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/trash-2-ycOxXcIP.js",
+      "bytes": 354,
+      "gzipBytes": 245,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/shield-x-Dp-GNSsR.js",
+      "bytes": 353,
+      "gzipBytes": 255,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/loading-button-CBdK_8r_.js",
+      "bytes": 344,
+      "gzipBytes": 264,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/BarChart--ot5wWsP.js",
+      "bytes": 318,
+      "gzipBytes": 231,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/bell-off-jqqPiMat.js",
+      "bytes": 316,
+      "gzipBytes": 233,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/printer-X2eOf_8l.js",
+      "bytes": 316,
+      "gzipBytes": 233,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/square-pen-pfnIecsS.js",
+      "bytes": 316,
+      "gzipBytes": 238,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/user-plus-DL6BMqDe.js",
+      "bytes": 306,
+      "gzipBytes": 229,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/user-x-R35aHZhI.js",
+      "bytes": 302,
+      "gzipBytes": 227,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/file-down-DwkxlePI.js",
+      "bytes": 299,
+      "gzipBytes": 210,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/thumbs-up-BNohpFRt.js",
+      "bytes": 298,
+      "gzipBytes": 237,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/book-user-LQjaQ1VQ.js",
+      "bytes": 291,
+      "gzipBytes": 231,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/linkedin-CksYvado.js",
+      "bytes": 291,
+      "gzipBytes": 233,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/receipt-DmijJpcZ.js",
+      "bytes": 289,
+      "gzipBytes": 208,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/folder-open-CALrgRw6.js",
+      "bytes": 288,
+      "gzipBytes": 220,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/send-B4lDdpPr.js",
+      "bytes": 287,
+      "gzipBytes": 224,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/chevrons-right-B9vZnn3G.js",
+      "bytes": 285,
+      "gzipBytes": 189,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/lightbulb-ysGHpd8H.js",
+      "bytes": 283,
+      "gzipBytes": 222,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/book-open-D5qPZXcV.js",
+      "bytes": 275,
+      "gzipBytes": 203,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/pen-line-BBhBcNQK.js",
+      "bytes": 274,
+      "gzipBytes": 223,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/pencil-ByQ8BChm.js",
+      "bytes": 273,
+      "gzipBytes": 218,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/award-Dg-NIZsC.js",
+      "bytes": 271,
+      "gzipBytes": 221,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/eraser-DDAmXtwk.js",
+      "bytes": 266,
+      "gzipBytes": 211,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/image-DRnlUWFE.js",
+      "bytes": 266,
+      "gzipBytes": 218,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/file-check-CirSjg1D.js",
+      "bytes": 262,
+      "gzipBytes": 197,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/zap-brHeR755.js",
+      "bytes": 259,
+      "gzipBytes": 202,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/chart-no-axes-column-Bc7FXQI8.js",
+      "bytes": 254,
+      "gzipBytes": 184,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/archive-BDdgigXD.js",
+      "bytes": 250,
+      "gzipBytes": 208,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/map-pin-Dly-0yBr.js",
+      "bytes": 250,
+      "gzipBytes": 217,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/user-check-B1NxiAtG.js",
+      "bytes": 250,
+      "gzipBytes": 217,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/camera-CU80se4x.js",
+      "bytes": 245,
+      "gzipBytes": 210,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/_commonjs-dynamic-modules-TDtrdbi3.js",
+      "bytes": 239,
+      "gzipBytes": 192,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/globe-7LJs60Zn.js",
+      "bytes": 239,
+      "gzipBytes": 187,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/link-2-B1Tmk8QW.js",
+      "bytes": 238,
+      "gzipBytes": 203,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/heart-BUrt_UJz.js",
+      "bytes": 237,
+      "gzipBytes": 205,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/history-CUw-FoxW.js",
+      "bytes": 234,
+      "gzipBytes": 194,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/activity-7wOQg90n.js",
+      "bytes": 231,
+      "gzipBytes": 194,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/copy-CjZM7Tfb.js",
+      "bytes": 228,
+      "gzipBytes": 202,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/paperclip-CX_1KhD8.js",
+      "bytes": 221,
+      "gzipBytes": 191,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/square-check-big-Cm4Te3YG.js",
+      "bytes": 220,
+      "gzipBytes": 188,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/dollar-sign-B8lw-6K_.js",
+      "bytes": 215,
+      "gzipBytes": 188,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/file-BF6Wukm9.js",
+      "bytes": 215,
+      "gzipBytes": 177,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/star-fTfSqkjq.js",
+      "bytes": 207,
+      "gzipBytes": 182,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/trending-down-B1N8rEd4.js",
+      "bytes": 204,
+      "gzipBytes": 174,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/circle-x-BYJjG3CV.js",
+      "bytes": 198,
+      "gzipBytes": 172,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/useDebounce-Bh9ddjtP.js",
+      "bytes": 196,
+      "gzipBytes": 169,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/subYears-Vi9AEzlb.js",
+      "bytes": 192,
+      "gzipBytes": 140,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/circle-check-big-DDDQxtLH.js",
+      "bytes": 184,
+      "gzipBytes": 174,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/circle-play-CKXbPQXI.js",
+      "bytes": 184,
+      "gzipBytes": 166,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/chevrons-up-down-BZaljdUv.js",
+      "bytes": 169,
+      "gzipBytes": 158,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/ban-DWcBHYgs.js",
+      "bytes": 166,
+      "gzipBytes": 160,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/arrow-down-DnpJFxZz.js",
+      "bytes": 161,
+      "gzipBytes": 158,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/arrow-up-B8eKZkYA.js",
+      "bytes": 158,
+      "gzipBytes": 158,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/filter-BXQj19Gg.js",
+      "bytes": 158,
+      "gzipBytes": 158,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/square-Dt2rX5aT.js",
+      "bytes": 144,
+      "gzipBytes": 149,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/loadXlsx-CPRIlZa-.js",
+      "bytes": 131,
+      "gzipBytes": 141,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/play-C9cHGLos.js",
+      "bytes": 131,
+      "gzipBytes": 140,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/chevron-left-C4VDm55c.js",
+      "bytes": 126,
+      "gzipBytes": 140,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/endOfDay-CFBWgIpJ.js",
+      "bytes": 126,
+      "gzipBytes": 133,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/circle-D4uYIxbq.js",
+      "bytes": 122,
+      "gzipBytes": 127,
+      "exceedsBudget": false
+    },
+    {
+      "file": "dist/public/assets/minus-C3Ss5fvA.js",
+      "bytes": 114,
+      "gzipBytes": 126,
       "exceedsBudget": false
     }
-  ]
+  ],
+  "vendorXlsxBytes": 0,
+  "vendorXlsxGzipBytes": 0
 }

@@ -22,7 +22,7 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
   const [, setLocation] = useLocation();
 
   // Query para buscar bases de funcionamiento
-  const { data: searchData, isLoading } = trpc.committeeOperatingRules.searchOperatingRules.useQuery(
+  const { data: searchData, isLoading, isError } = trpc.committeeOperatingRules.searchOperatingRules.useQuery(
     { query },
     { enabled: open && query.length >= 2 }
   );
@@ -42,7 +42,8 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
+      {/* Keyboard search must not wait for exit-animation events to unmount. */}
+      <DialogContent animated={false} className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ICONS.actions.search className="h-5 w-5" />
@@ -76,16 +77,22 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
             </div>
           )}
 
-          {query.length >= 2 && !isLoading && searchData && results && results.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
+          {query.length >= 2 && !isLoading && isError && (
+            <div role="alert" className="text-center py-8 text-muted-foreground">
+              <p className="text-sm">No se pudo realizar la búsqueda. Intenta nuevamente.</p>
+            </div>
+          )}
+
+          {query.length >= 2 && !isLoading && !isError && results?.length === 0 && (
+            <div role="status" className="text-center py-8 text-muted-foreground">
               <ICONS.status.alert className="h-12 w-12 mx-auto mb-2 opacity-50" />
               <p className="text-sm">No se encontraron resultados para "{query}"</p>
             </div>
           )}
 
-          {results && results.length > 0 && (
+          {query.length >= 2 && !isLoading && !isError && results && results.length > 0 && (
             <div className="space-y-2">
-              {results.map((result: any) => (
+              {results.map(result => (
                 <Card
                   key={result.id}
                   className="cursor-pointer hover:bg-accent/50 transition-colors"
