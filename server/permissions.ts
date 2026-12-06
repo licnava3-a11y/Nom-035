@@ -10,22 +10,19 @@ import { TRPCError } from "@trpc/server";
 import { initTRPC } from "@trpc/server";
 import type { TrpcContext } from "./_core/context";
 import superjson from "superjson";
+import {
+  PERMISSIONS,
+  hasNormalizedPermission,
+  normalizeCustomPermissions,
+  type Permission,
+} from "../shared/permissions";
+
+export type { Permission } from "../shared/permissions";
 
 // Inicializar tRPC con el contexto
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
 });
-
-/**
- * Tipos de permisos disponibles en el sistema
- */
-export type Permission = 
-  | 'can_view'
-  | 'can_create'
-  | 'can_edit'
-  | 'can_delete'
-  | 'can_approve'
-  | 'can_export';
 
 /**
  * Matriz de permisos por rol
@@ -67,16 +64,12 @@ export const rolePermissions: Record<string, Permission[]> = {
 export function hasPermission(
   userRole: string, 
   requiredPermission: Permission, 
-  customPermissions?: Record<string, boolean> | null
+  customPermissions?: unknown
 ): boolean {
-  // 1. Verificar permisos personalizados primero (tienen prioridad)
-  if (customPermissions && requiredPermission in customPermissions) {
-    return customPermissions[requiredPermission] === true;
-  }
-  
-  // 2. Si no hay permisos personalizados, usar permisos del rol
-  const permissions = rolePermissions[userRole] || [];
-  return permissions.includes(requiredPermission);
+  const permissions = Object.prototype.hasOwnProperty.call(rolePermissions, userRole)
+    ? rolePermissions[userRole]
+    : [];
+  return hasNormalizedPermission(permissions, requiredPermission, normalizeCustomPermissions(customPermissions));
 }
 
 /**
@@ -90,7 +83,7 @@ export function hasPermission(
 export function hasAnyPermission(
   userRole: string, 
   requiredPermissions: Permission[],
-  customPermissions?: Record<string, boolean> | null
+  customPermissions?: unknown
 ): boolean {
   return requiredPermissions.some(permission => hasPermission(userRole, permission, customPermissions));
 }
@@ -106,7 +99,7 @@ export function hasAnyPermission(
 export function hasAllPermissions(
   userRole: string, 
   requiredPermissions: Permission[],
-  customPermissions?: Record<string, boolean> | null
+  customPermissions?: unknown
 ): boolean {
   return requiredPermissions.every(permission => hasPermission(userRole, permission, customPermissions));
 }
@@ -142,7 +135,7 @@ export function requirePermission(requiredPermission: Permission) {
     }
     
     const userRole = ctx.user.role;
-    const customPermissions = ctx.user.customPermissions as Record<string, boolean> | null | undefined;
+    const customPermissions = normalizeCustomPermissions(ctx.user.customPermissions);
     
     if (!hasPermission(userRole, requiredPermission, customPermissions)) {
       throw new TRPCError({
@@ -186,7 +179,7 @@ export function requireAnyPermission(requiredPermissions: Permission[]) {
     }
     
     const userRole = ctx.user.role;
-    const customPermissions = ctx.user.customPermissions as Record<string, boolean> | null | undefined;
+    const customPermissions = normalizeCustomPermissions(ctx.user.customPermissions);
     
     if (!hasAnyPermission(userRole, requiredPermissions, customPermissions)) {
       throw new TRPCError({
@@ -230,7 +223,7 @@ export function requireAllPermissions(requiredPermissions: Permission[]) {
     }
     
     const userRole = ctx.user.role;
-    const customPermissions = ctx.user.customPermissions as Record<string, boolean> | null | undefined;
+    const customPermissions = normalizeCustomPermissions(ctx.user.customPermissions);
     
     if (!hasAllPermissions(userRole, requiredPermissions, customPermissions)) {
       throw new TRPCError({
@@ -271,7 +264,7 @@ export function requireDelete() {
     }
     
     const userRole = ctx.user.role;
-    const customPermissions = ctx.user.customPermissions as Record<string, boolean> | null | undefined;
+    const customPermissions = normalizeCustomPermissions(ctx.user.customPermissions);
     
     if (!hasPermission(userRole, 'can_delete', customPermissions)) {
       throw new TRPCError({
@@ -312,7 +305,7 @@ export function requireApprove() {
     }
     
     const userRole = ctx.user.role;
-    const customPermissions = ctx.user.customPermissions as Record<string, boolean> | null | undefined;
+    const customPermissions = normalizeCustomPermissions(ctx.user.customPermissions);
     
     if (!hasPermission(userRole, 'can_approve', customPermissions)) {
       throw new TRPCError({
@@ -353,7 +346,7 @@ export function requireExport() {
     }
     
     const userRole = ctx.user.role;
-    const customPermissions = ctx.user.customPermissions as Record<string, boolean> | null | undefined;
+    const customPermissions = normalizeCustomPermissions(ctx.user.customPermissions);
     
     if (!hasPermission(userRole, 'can_export', customPermissions)) {
       throw new TRPCError({
@@ -377,35 +370,13 @@ export function requireExport() {
  */
 export function getUserPermissions(
   userRole: string,
-  customPermissions?: Record<string, boolean> | null
+  customPermissions?: unknown
 ): Permission[] {
-  // 1. Obtener permisos del rol base
-  const basePermissions = rolePermissions[userRole] || [];
-  
-  // 2. Si no hay permisos personalizados, retornar permisos del rol
-  if (!customPermissions) {
-    return basePermissions;
-  }
-  
-  // 3. Fusionar permisos: customPermissions sobrescribe basePermissions
-  const allPermissions: Permission[] = ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_approve', 'can_export'];
-  const finalPermissions: Permission[] = [];
-  
-  for (const permission of allPermissions) {
-    // Si el permiso está en customPermissions, usar ese valor
-    if (permission in customPermissions) {
-      if (customPermissions[permission] === true) {
-        finalPermissions.push(permission);
-      }
-    } else {
-      // Si no está en customPermissions, usar el valor del rol base
-      if (basePermissions.includes(permission)) {
-        finalPermissions.push(permission);
-      }
-    }
-  }
-  
-  return finalPermissions;
+  const basePermissions = Object.prototype.hasOwnProperty.call(rolePermissions, userRole)
+    ? rolePermissions[userRole]
+    : [];
+  const normalized = normalizeCustomPermissions(customPermissions);
+  return PERMISSIONS.filter(permission => hasNormalizedPermission(basePermissions, permission, normalized));
 }
 
 /**
@@ -415,5 +386,5 @@ export function getUserPermissions(
  * @returns true si el rol existe
  */
 export function isValidRole(role: string): boolean {
-  return role in rolePermissions;
+  return Object.prototype.hasOwnProperty.call(rolePermissions, role);
 }

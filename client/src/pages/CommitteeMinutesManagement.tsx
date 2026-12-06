@@ -1,8 +1,8 @@
 import { useState } from "react";
+import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
+import type { CommitteeMinutesRouter } from "../../../server/routers/committeeMinutes";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { InputWithValidation } from "@/components/ui/input-with-validation";
-import { LoadingButton } from "@/components/ui/loading-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,9 +14,55 @@ import SignatureCanvas from "@/components/SignatureCanvas";
 import FileUpload from "@/components/FileUpload";
 import ProtectedButton from "@/components/ProtectedButton";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import {
+  AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader,
+  AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
+
+type MinuteDTO = inferRouterOutputs<CommitteeMinutesRouter>['list']['minutes'][number];
+type MinuteInput = inferRouterInputs<CommitteeMinutesRouter>['create'];
+type MinuteForm = Pick<MinuteInput, 'numeroSesion' | 'tipoReunion' | 'fecha' | 'hora' | 'lugar' | 'desarrollo' | 'observaciones' | 'status'>;
+const statusLabels: Record<MinuteDTO['status'], string> = {
+  borrador: 'Borrador', finalizada: 'Finalizada', archivada: 'Archivada',
+};
+const dateInput = (date: Date | string | null) => date ? new Date(date).toISOString().slice(0, 10) : '';
+
+function MinuteDeleteDialog({ minute, onDelete, pending }: {
+  minute: MinuteDTO; onDelete: (id: number) => Promise<unknown>; pending: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <AlertDialog open={open} onOpenChange={value => { if (!pending) setOpen(value); }}>
+      <AlertDialogTrigger asChild>
+        <ProtectedButton size="sm" variant="destructive" requiredPermission="can_delete"
+          aria-label={`Eliminar minuta ${minute.folio}`} disabled={pending}
+          fallbackMessage="No tienes permisos para eliminar minutas">
+          <Trash2 className="h-4 w-4" />
+        </ProtectedButton>
+      </AlertDialogTrigger>
+      <AlertDialogContent onEscapeKeyDown={event => { if (pending) event.preventDefault(); }}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>¿Eliminar minuta?</AlertDialogTitle>
+          <AlertDialogDescription className="space-y-2">
+            <span className="block">Esta acción no se puede deshacer. La minuta será eliminada permanentemente.</span>
+            <span className="block">{minute.folio} — {minute.meetingPlace}</span>
+            <span className="block text-destructive font-medium">Se eliminarán todos los acuerdos, asistentes y firmas asociadas</span>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
+          <Button variant="destructive" disabled={pending} onClick={async () => {
+            try { await onDelete(minute.id); setOpen(false); } catch { /* Preserve the confirmation and context on failure. */ }
+          }}>{pending ? 'Eliminando...' : 'Eliminar'}</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
 
 // Tipos para secciones dinámicas
 interface Attendee {
+  id?: number;
   name: string;
   position: string;
   role: string;
@@ -25,6 +71,7 @@ interface Attendee {
 }
 
 interface AgendaItem {
+  id?: number;
   topic: string;
   description: string;
   presenter: string;
@@ -32,6 +79,9 @@ interface AgendaItem {
 }
 
 interface Agreement {
+  id?: number;
+  number?: string;
+  status?: NonNullable<MinuteInput['agreements']>[number]['estado'];
   description: string;
   responsibleName: string;
   dueDate: string;
@@ -41,14 +91,15 @@ interface Agreement {
 export default function CommitteeMinutesManagement() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [filterStatus, setFilterStatus] = useState<'all' | 'borrador' | 'finalizada' | 'archivada'>('all');
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [minuteToDelete, setMinuteToDelete] = useState<number | null>(null);
+  const [filterStatus, setFilterStatus] = useState<'all' | MinuteDTO['status']>('all');
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+  const [loadingEdit, setLoadingEdit] = useState(false);
+  const utils = trpc.useUtils();
 
   // Form state básico
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<MinuteForm>({
     numeroSesion: "",
-    tipoReunion: "reunion_ordinaria",
+    tipoReunion: "ordinaria",
     fecha: "",
     hora: "",
     lugar: "",
@@ -230,7 +281,7 @@ export default function CommitteeMinutesManagement() {
   const resetForm = () => {
     setFormData({
       numeroSesion: "",
-      tipoReunion: "reunion_ordinaria",
+      tipoReunion: "ordinaria",
       fecha: "",
       hora: "",
       lugar: "",
@@ -241,6 +292,7 @@ export default function CommitteeMinutesManagement() {
     setAttendees([{ name: "", position: "", role: "", attended: true }]);
     setAgendaItems([{ topic: "", description: "", presenter: "", duration: 0 }]);
     setAgreements([{ description: "", responsibleName: "", dueDate: "", priority: "media" }]);
+    setDocumentation({ objective: "", results: "", groupPhotoUrl: "", attendanceListUrl: "" });
     setShowForm(false);
     setEditingId(null);
   };
@@ -248,25 +300,34 @@ export default function CommitteeMinutesManagement() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    const minuteData = {
+    const minuteData: MinuteInput = {
       ...formData,
+      objective: documentation.objective,
+      results: documentation.results,
       attendees: attendees.filter(a => a.name.trim() !== "").map(a => ({
+        id: a.id,
         nombre: a.name,
         cargo: a.position,
         rolComite: a.role,
-        asistencia: (a.attended ? "presente" : "ausente") as "presente" | "ausente" | "justificado"
+        asistencia: a.attended ? "presente" : "ausente",
+        signatureUrl: a.signatureUrl,
       })),
       agendaItems: agendaItems.filter(a => a.topic.trim() !== "").map((a, index) => ({
+        id: a.id,
         orden: index + 1,
         tema: a.topic,
-        descripcion: a.description
+        descripcion: a.description,
+        presenter: a.presenter,
+        duration: a.duration,
       })),
       agreements: agreements.filter(a => a.description.trim() !== "").map((a, index) => ({
-        numero: index + 1,
+        id: a.id,
+        numero: a.number ?? index + 1,
         descripcion: a.description,
         responsable: a.responsibleName,
         fechaCompromiso: a.dueDate,
-        estado: 'pendiente' as 'pendiente' | 'en_proceso' | 'completado' | 'cancelado'
+        estado: a.status ?? 'pendiente',
+        priority: a.priority,
       })),
     };
 
@@ -277,30 +338,28 @@ export default function CommitteeMinutesManagement() {
     }
   };
 
-  const handleEdit = (minute: any) => {
-    setFormData({
-      numeroSesion: minute.numeroSesion,
-      tipoReunion: minute.tipoReunion,
-      fecha: minute.fecha,
-      hora: minute.hora,
-      lugar: minute.lugar,
-      desarrollo: minute.desarrollo || "",
-      observaciones: minute.observaciones || "",
-      status: minute.status,
-    });
-    setEditingId(minute.id);
-    setShowForm(true);
-  };
-
-  const handleDelete = (id: number) => {
-    setMinuteToDelete(id);
-    setDeleteConfirmOpen(true);
-  };
-
-  const confirmDelete = () => {
-    if (minuteToDelete) {
-      deleteMutation.mutate({ id: minuteToDelete });
-    }
+  const handleEdit = async (selected: MinuteDTO) => {
+    if (showForm) { setDiscardConfirmOpen(true); return; }
+    setLoadingEdit(true);
+    try {
+      const { minute, attendees, agendaItems, agreements } = await utils.committeeMinutes.getById.fetch({ id: selected.id });
+      setFormData({
+        numeroSesion: String(minute.sessionNumber), tipoReunion: minute.meetingType,
+        fecha: dateInput(minute.meetingDate), hora: minute.meetingTime, lugar: minute.meetingPlace,
+        desarrollo: minute.desarrollo, observaciones: minute.observaciones, status: minute.status,
+      });
+      setAttendees(attendees.map(row => ({ id: row.id, name: row.name, position: row.position ?? '',
+        role: row.role ?? '', attended: row.attended, signatureUrl: row.signatureUrl ?? undefined })));
+      setAgendaItems(agendaItems.map(row => ({ id: row.id, topic: row.topic, description: row.description ?? '',
+        presenter: row.presenter ?? '', duration: row.duration ?? 0 })));
+      setAgreements(agreements.map(row => ({ id: row.id, number: row.agreementNumber, status: row.status,
+        description: row.description, responsibleName: row.responsibleName ?? '', dueDate: dateInput(row.dueDate), priority: row.priority })));
+      setDocumentation({ objective: minute.objective ?? '', results: minute.results ?? '',
+        groupPhotoUrl: minute.groupPhotoUrl ?? '', attendanceListUrl: minute.attendanceListUrl ?? '' });
+      setEditingId(minute.id);
+      setShowForm(true);
+    } catch (error) { alert(`Error: ${error instanceof Error ? error.message : 'No se pudo cargar la minuta'}`); }
+    finally { setLoadingEdit(false); }
   };
 
   const handlePublish = (id: number) => {
@@ -321,7 +380,8 @@ export default function CommitteeMinutesManagement() {
           <p className="text-muted-foreground">CRUD completo con borradores, historial y exportación PDF</p>
         </div>
         <ProtectedButton 
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => showForm ? setDiscardConfirmOpen(true) : setShowForm(true)}
+          disabled={loadingEdit}
           requiredPermission="can_create"
           fallbackMessage="Solo los administradores pueden crear minutas"
           hideIfNoPermission
@@ -375,9 +435,12 @@ export default function CommitteeMinutesManagement() {
                   <Label htmlFor="numeroSesion">Número de Sesión</Label>
                   <Input
                     id="numeroSesion"
+                    type="number"
+                    min="1"
+                    step="1"
                     value={formData.numeroSesion}
                     onChange={(e) => setFormData({ ...formData, numeroSesion: e.target.value })}
-                    placeholder="S-001"
+                    placeholder="1"
                     required
                   />
                 </div>
@@ -385,19 +448,20 @@ export default function CommitteeMinutesManagement() {
                   <Label htmlFor="tipoReunion">Tipo de Reunión</Label>
                   <Select
                     value={formData.tipoReunion}
-                    onValueChange={(value) => setFormData({ ...formData, tipoReunion: value })}
+                    onValueChange={value => {
+                      if (value === 'ordinaria' || value === 'extraordinaria' || value === 'urgente' || value === 'seguimiento') {
+                        setFormData({ ...formData, tipoReunion: value });
+                      }
+                    }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="tipoReunion">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="reunion_ordinaria">Reunión Ordinaria</SelectItem>
-                      <SelectItem value="reunion_extraordinaria">Reunión Extraordinaria</SelectItem>
-                      <SelectItem value="junta_trabajo">Junta de Trabajo</SelectItem>
-                      <SelectItem value="taller">Taller</SelectItem>
-                      <SelectItem value="capacitacion">Capacitación</SelectItem>
-                      <SelectItem value="seminario">Seminario</SelectItem>
-                      <SelectItem value="foro">Foro</SelectItem>
+                      <SelectItem value="ordinaria">Reunión Ordinaria</SelectItem>
+                      <SelectItem value="extraordinaria">Reunión Extraordinaria</SelectItem>
+                      <SelectItem value="urgente">Urgente</SelectItem>
+                      <SelectItem value="seguimiento">Seguimiento</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -770,7 +834,7 @@ export default function CommitteeMinutesManagement() {
                 >
                   {editingId ? "Actualizar" : "Guardar"} Borrador
                 </ProtectedButton>
-                <Button type="button" variant="outline" onClick={resetForm}>
+                <Button type="button" variant="outline" onClick={() => setDiscardConfirmOpen(true)}>
                   Cancelar
                 </Button>
               </div>
@@ -790,31 +854,33 @@ export default function CommitteeMinutesManagement() {
         <CardContent>
           <div className="space-y-4">
             {minutesData?.minutes && minutesData.minutes.length > 0 ? (
-              minutesData.minutes.map((minute: any) => (
+              minutesData.minutes.map(minute => (
                 <Card key={minute.id} className="p-4">
                   <div className="flex justify-between items-start">
                     <div className="flex-1">
-                      <h3 className="font-semibold text-lg">{minute.numeroSesion} - {minute.tipoReunion}</h3>
+                      <h3 className="font-semibold text-lg">{minute.sessionNumber} - {minute.meetingType}</h3>
                       <p className="text-sm text-muted-foreground">
-                        {minute.fecha} a las {minute.hora} - {minute.lugar}
+                        {dateInput(minute.meetingDate)} a las {minute.meetingTime} - {minute.meetingPlace}
                       </p>
                       <p className="text-sm mt-2">
                         <span className={`px-2 py-1 rounded text-xs ${
-                          minute.status === 'published' 
+                          minute.status === 'finalizada'
                             ? 'bg-green-100 text-green-800' 
                             : 'bg-yellow-100 text-yellow-800'
                         }`}>
-                          {minute.status === 'published' ? 'Publicada' : 'Borrador'}
+                          {statusLabels[minute.status]}
                         </span>
                       </p>
                     </div>
                     <div className="flex gap-2">
-                      {minute.status === 'draft' && (
+                      {minute.status === 'borrador' && (
                         <>
                           <ProtectedButton 
                             size="sm" 
                             variant="outline" 
                             onClick={() => handleEdit(minute)}
+                            aria-label={`Editar minuta ${minute.folio}`}
+                            disabled={loadingEdit}
                             requiredPermission="can_edit"
                             fallbackMessage="No tienes permisos para editar minutas"
                           >
@@ -824,6 +890,7 @@ export default function CommitteeMinutesManagement() {
                             size="sm" 
                             variant="outline" 
                             onClick={() => handlePublish(minute.id)}
+                            aria-label={`Publicar minuta ${minute.folio}`}
                             requiredPermission="can_approve"
                             fallbackMessage="No tienes permisos para publicar minutas"
                           >
@@ -835,21 +902,15 @@ export default function CommitteeMinutesManagement() {
                         size="sm" 
                         variant="outline" 
                         onClick={() => handleGeneratePDF(minute.id)}
+                        aria-label={`Descargar PDF de minuta ${minute.folio}`}
                         requiredPermission="can_export"
                         fallbackMessage="No tienes permisos para descargar PDFs"
                       >
                         <Download className="h-4 w-4" />
                       </ProtectedButton>
-                      {minute.status === 'draft' && (
-                        <ProtectedButton 
-                          size="sm" 
-                          variant="destructive" 
-                          onClick={() => handleDelete(minute.id)}
-                          requiredPermission="can_delete"
-                          fallbackMessage="No tienes permisos para eliminar minutas"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </ProtectedButton>
+                      {minute.status === 'borrador' && (
+                        <MinuteDeleteDialog minute={minute} pending={deleteMutation.isPending}
+                          onDelete={id => deleteMutation.mutateAsync({ id })} />
                       )}
                     </div>
                   </div>
@@ -864,16 +925,15 @@ export default function CommitteeMinutesManagement() {
         </CardContent>
       </Card>
 
-      {/* Confirm Dialog para Eliminar */}
+      {/* Cancel never discards entered data without explicit consent. */}
       <ConfirmDialog
-        open={deleteConfirmOpen}
-        onOpenChange={setDeleteConfirmOpen}
-        onConfirm={confirmDelete}
-        title="¿Eliminar minuta?"
-        description="Esta acción no se puede deshacer. La minuta será eliminada permanentemente."
-        impactMessage="Se eliminarán todos los acuerdos, asistentes y firmas asociadas"
+        open={discardConfirmOpen}
+        onOpenChange={setDiscardConfirmOpen}
+        onConfirm={resetForm}
+        title="¿Descartar cambios?"
+        description="Se perderán los cambios no guardados de esta minuta. Puede cancelar para continuar editando."
         variant="destructive"
-        confirmText="Eliminar"
+        confirmText="Descartar"
       />
 
       {/* Modal de Firma Digital */}

@@ -16,7 +16,23 @@ jobs:
     name: Run E2E Tests
     # Playwright 1.58.2 rechaza ubuntu26.04-x64 (run 47578017894).
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # La corrida local real de 180 instancias tarda ~30min sin setup.
+    timeout-minutes: 60
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: nom035_e2e_test
+          MYSQL_USER: nom035_e2e_user
+          MYSQL_PASSWORD: isolated_e2e_db_only
+          MYSQL_ROOT_PASSWORD: isolated_e2e_root_only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
 
     steps:
       - name: Checkout code
@@ -46,29 +62,22 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium firefox webkit
 
-      - name: Start dev server
-        run: |
-          pnpm run dev &
-          echo $! > .dev-server.pid
-        env:
-          NODE_ENV: test
-
-      - name: Wait for server to be ready
-        run: |
-          timeout 60 bash -c 'until curl -s http://localhost:3000 > /dev/null; do sleep 2; done'
+      - name: Test database safety guards without a database
+        run: node --test scripts/e2e/guard.test.mjs
 
       - name: Run E2E tests
         id: e2e_tests
-        run: pnpm exec playwright test
-        env:
-          CI: true
+        # Runner clears inherited env, pushes the real schema, seeds synthetic
+        # bcrypt users and verifies real HTTP login/cookie/auth.me before specs.
+        # No product secrets, AI/storage keys, OAuth credentials or SMTP config.
+        run: bash scripts/e2e/run-real.sh "${{ runner.temp }}/nom035-e2e-real" 3306
 
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-report/
+          path: ${{ runner.temp }}/nom035-e2e-real/playwright-report/
           retention-days: 30
 
       - name: Upload test screenshots
@@ -76,16 +85,22 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-screenshots
-          path: test-results/
+          path: ${{ runner.temp }}/nom035-e2e-real/test-results/
           retention-days: 7
 
-      - name: Stop dev server
+      - name: Upload sanitized authentication and safety evidence
         if: always()
-        run: |
-          if [ -f .dev-server.pid ]; then
-            kill $(cat .dev-server.pid) || true
-            rm .dev-server.pid
-          fi
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-real-auth-evidence
+          path: |
+            ${{ runner.temp }}/nom035-e2e-real/http-auth-evidence.json
+            ${{ runner.temp }}/nom035-e2e-real/guard.log
+            ${{ runner.temp }}/nom035-e2e-real/guard-tests.log
+            ${{ runner.temp }}/nom035-e2e-real/seed.log
+            ${{ runner.temp }}/nom035-e2e-real/collection.log
+            ${{ runner.temp }}/nom035-e2e-real/runner-cleanup.log
+          retention-days: 7
 
       - name: Comment PR with test results
         if: github.event_name == 'pull_request' && always()
@@ -93,6 +108,7 @@ jobs:
         env:
           E2E_OUTCOME: ${{ steps.e2e_tests.outcome }}
           E2E_REPORTS_STARTED_AT: ${{ steps.clean_e2e_outputs.outputs.started_at }}
+          E2E_RESULT_FILE: ${{ runner.temp }}/nom035-e2e-real/test-results/results.json
         with:
           script: |
             const fs = require('fs');
@@ -107,7 +123,7 @@ jobs:
                 testResults += 'Run E2E tests failed; this is not a successful E2E run.\n\n';
               }
               try {
-                const results = JSON.parse(fs.readFileSync('test-results/results.json', 'utf8'));
+                const results = JSON.parse(fs.readFileSync(process.env.E2E_RESULT_FILE || 'test-results/results.json', 'utf8'));
                 const reportStart = Date.parse(results.stats?.startTime);
                 const outputsStart = Date.parse(process.env.E2E_REPORTS_STARTED_AT);
                 if (!Number.isFinite(outputsStart) || !Number.isFinite(reportStart) ||

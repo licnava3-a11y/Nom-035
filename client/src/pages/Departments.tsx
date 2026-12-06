@@ -237,6 +237,7 @@ export default function Departments() {
                       onClick={() => handleDelete(dept)}
                       requiredPermission="can_delete"
                       fallbackMessage="Solo los administradores pueden eliminar departamentos"
+                      aria-label={`Eliminar departamento ${dept.name}`}
                       hideIfNoPermission
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />

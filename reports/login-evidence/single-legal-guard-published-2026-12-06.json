@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-06T08:40:47.084Z",
+  "checkpoint": "a3ca4557",
+  "version": {"timestamp": 1796545690929, "version": "0e462766"},
+  "path": "/dashboard",
+  "auth_status": 200,
+  "authenticated": true,
+  "root_mounted": true,
+  "legal_dialog_count": 1,
+  "terms_checkbox_count": 1,
+  "navigation_type": "reload",
+  "navigation_response_status": 200,
+  "navigation_redirect_count": 0,
+  "timeOrigin": 1796546435732.9,
+  "previous_timeOrigin": 1796542799355.1,
+  "url_reopened_instead_of_reload": false,
+  "acceptance_performed": false,
+  "personal_data_included": false,
+  "automatic_oauth_return": "user confirmation still pending",
+  "new_functional_remediation": "not included in this checkpoint; separate validation in progress"
+}

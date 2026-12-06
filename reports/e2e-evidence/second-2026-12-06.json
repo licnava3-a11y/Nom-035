@@ -1,0 +1,63 @@
+{
+  "stats": {
+    "startTime": "2026-12-06T08:40:36.314Z",
+    "duration": 1055114.503,
+    "expected": 134,
+    "skipped": 0,
+    "unexpected": 46,
+    "flaky": 0
+  },
+  "total": 180,
+  "byProject": {
+    "chromium": {
+      "expected": 23,
+      "unexpected": 7
+    },
+    "firefox": {
+      "expected": 23,
+      "unexpected": 7
+    },
+    "webkit": {
+      "expected": 22,
+      "unexpected": 8
+    },
+    "mobile-chrome": {
+      "expected": 20,
+      "unexpected": 10
+    },
+    "mobile-safari": {
+      "expected": 23,
+      "unexpected": 7
+    },
+    "tablet": {
+      "expected": 23,
+      "unexpected": 7
+    }
+  },
+  "realAuthenticationAttachments": 180,
+  "globalErrors": [],
+  "failedScenarios": {
+    "Cerrar búsqueda con Escape": 1,
+    "Confirmación antes de eliminar departamento": 6,
+    "Confirmación antes de eliminar solicitud de gasto": 6,
+    "Confirmación antes de eliminar certificado digital": 6,
+    "Confirmar eliminación ejecuta la acción": 6,
+    "Componente ConfirmDialog es reutilizable": 6,
+    "Navegación entre meses funciona correctamente": 4,
+    "Filtros por tipo de evento funcionan": 2,
+    "Crear y aprobar base de funcionamiento completa": 6,
+    "Validación en tiempo real funciona correctamente": 1,
+    "Confirmación de salida con cambios sin guardar": 1,
+    "Recuperación de borradores al volver": 1
+  },
+  "harnessExit": 1,
+  "cleanup": [
+    "network_namespace=loopback-only",
+    "database_and_server_listeners_absent=true",
+    "temporary_datadir_removed=true",
+    "exit=1"
+  ],
+  "sourceFrozenAt": "2026-12-06T08:40:10Z",
+  "archive": "/home/ubuntu/nom035-e2e-second-2026-12-06",
+  "lastPermissionAndDepartmentFixesIncluded": false
+}

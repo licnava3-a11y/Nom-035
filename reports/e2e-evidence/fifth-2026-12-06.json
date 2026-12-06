@@ -1,0 +1,46 @@
+{
+  "stats": {
+    "startTime": "2026-12-06T09:47:37.388Z",
+    "duration": 951146.225,
+    "expected": 180,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "total": 180,
+  "byProject": {
+    "chromium": {
+      "expected": 30
+    },
+    "firefox": {
+      "expected": 30
+    },
+    "webkit": {
+      "expected": 30
+    },
+    "mobile-chrome": {
+      "expected": 30
+    },
+    "mobile-safari": {
+      "expected": 30
+    },
+    "tablet": {
+      "expected": 30
+    }
+  },
+  "realAuthenticationAttachments": 180,
+  "globalErrors": [],
+  "failedScenarios": {},
+  "archive": "/home/ubuntu/nom035-e2e-fifth-2026-12-06",
+  "cleanup": [
+    "network_namespace=loopback-only",
+    "database_and_server_listeners_absent=true",
+    "temporary_datadir_removed=true",
+    "exit=0"
+  ],
+  "runnerCleanup": [
+    "server_process_group_cleaned=true",
+    "worktree_removed=true",
+    "exit=0"
+  ]
+}

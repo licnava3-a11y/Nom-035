@@ -13,6 +13,7 @@ import { UserPlus, CheckCircle2, Clock, FileSignature, X } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import DigitalSignaturePad from "@/components/DigitalSignaturePad";
+import { operatingRulesApproverOptions } from "@/lib/operatingRulesForm";
 
 interface ApprovalWorkflowProps {
   operatingRuleId: number;
@@ -27,6 +28,8 @@ export default function ApprovalWorkflow({ operatingRuleId, operatingRuleVersion
   const [signComments, setSignComments] = useState("");
   const [rejectionReason, setRejectionReason] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [requestError, setRequestError] = useState("");
+  const utils = trpc.useUtils();
   
   const [approvers, setApprovers] = useState<Array<{
     approverId: string;
@@ -42,6 +45,7 @@ export default function ApprovalWorkflow({ operatingRuleId, operatingRuleVersion
   );
 
   const { data: committeeMembers } = trpc.committee.list.useQuery();
+  const memberOptions = operatingRulesApproverOptions(committeeMembers);
 
   // Mutations
   const requestApprovalsMutation = trpc.committeeOperatingRules.requestApprovals.useMutation({
@@ -52,7 +56,8 @@ export default function ApprovalWorkflow({ operatingRuleId, operatingRuleVersion
       refetchApprovalStatus();
     },
     onError: (error) => {
-      toast.error("Error al solicitar aprobaciones");
+      setRequestError(error.message || "Error al solicitar aprobaciones");
+      toast.error(error.message || "Error al solicitar aprobaciones");
     },
   });
 
@@ -67,9 +72,11 @@ export default function ApprovalWorkflow({ operatingRuleId, operatingRuleVersion
       setSelectedApprovalId(null);
       setSignComments("");
       refetchApprovalStatus();
+      utils.committeeOperatingRules.getById.invalidate({ id: operatingRuleId });
+      utils.committeeOperatingRules.list.invalidate();
     },
     onError: (error) => {
-      toast.error("Error al firmar");
+      toast.error(error.message || "Error al firmar");
     },
   });
 
@@ -109,19 +116,26 @@ export default function ApprovalWorkflow({ operatingRuleId, operatingRuleVersion
   };
 
   const handleRequestApprovals = () => {
-    // Validar que todos los aprobadores tengan un usuario seleccionado
-    if (approvers.some((a: any) => !a.approverId)) {
-      toast.error("Debe seleccionar un usuario para cada aprobador");
+    // committee.list.id identifica una membresía; las firmas pertenecen a users.id.
+    const allowedIds = new Set(memberOptions.map(member => String(member.userId)));
+    if (!approvers.length || approvers.some(a => !allowedIds.has(a.approverId))) {
+      setRequestError("Debe seleccionar un usuario activo para cada aprobador");
+      toast.error("Debe seleccionar un usuario activo para cada aprobador");
+      return;
+    }
+    if (new Set(approvers.map(a => a.approverId)).size !== approvers.length) {
+      setRequestError("No puede seleccionar al mismo usuario más de una vez");
       return;
     }
 
+    setRequestError("");
     requestApprovalsMutation.mutate({
       operatingRuleId,
-      approvers: approvers.map((a: any) => ({
-        approverId: parseInt(a.approverId),
+      approvers: approvers.map((a, index) => ({
+        approverId: Number(a.approverId),
         approverRole: a.approverRole,
         approverRoleDescription: a.approverRoleDescription || undefined,
-        approvalOrder: a.approvalOrder,
+        approvalOrder: index + 1,
       })),
       deadline: deadline || undefined,
     });
@@ -296,6 +310,7 @@ export default function ApprovalWorkflow({ operatingRuleId, operatingRuleVersion
             </DialogDescription>
           </DialogHeader>
 
+          {requestError && <p role="alert" className="text-sm text-red-600">{requestError}</p>}
           <div className="space-y-4">
             {approvers.map((approver, index) => (
               <Card key={index}>
@@ -311,9 +326,9 @@ export default function ApprovalWorkflow({ operatingRuleId, operatingRuleVersion
                           <SelectValue placeholder="Seleccionar usuario" />
                         </SelectTrigger>
                         <SelectContent>
-                          {committeeMembers?.map((member: any) => (
-                            <SelectItem key={member.id} value={member.id.toString()}>
-                              {member.name}
+                          {memberOptions.map((member) => (
+                            <SelectItem key={member.userId} value={member.userId.toString()}>
+                              {member.userName}
                             </SelectItem>
                           ))}
                         </SelectContent>

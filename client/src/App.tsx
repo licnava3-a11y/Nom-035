@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState, useEffect } from "react";
+import { Suspense, lazy } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Redirect, Route, Switch } from "wouter";
@@ -10,11 +10,9 @@ import { DashboardSkeleton } from "./components/skeletons";
 import SkipLink from "./components/SkipLink";
 import { KeyboardShortcutsHelp, useGlobalShortcutsHelp } from "./components/KeyboardShortcutsHelp";
 import { GlobalSearch, useGlobalSearch } from "./components/GlobalSearch";
-import { TermsAcceptanceModal } from "./components/TermsAcceptanceModal";
+import { TermsGuard } from "./components/TermsGuard";
 import { PWAUpdateBanner } from "./components/PWAUpdateBanner";
 import { PWAInstallBanner } from "./components/PWAInstallBanner";
-import { trpc } from "./lib/trpc";
-import { useAuth } from "./_core/hooks/useAuth";
 import { usePageTitle } from "./hooks/usePageTitle";
 import { legacyRedirects } from "./routes/legacyRedirects";
 
@@ -2101,29 +2099,6 @@ function Router() {
         </Route>
       </Switch>
     </Suspense>
-  );
-}
-
-function TermsGuard() {
-  const { user } = useAuth();
-  const [showTerms, setShowTerms] = useState(false);
-  const { data: termsData, isLoading } = trpc.terms.hasAccepted.useQuery(undefined, {
-    enabled: !!user,
-  });
-
-  useEffect(() => {
-    if (!isLoading && user && termsData && !termsData.accepted) {
-      setShowTerms(true);
-    }
-  }, [isLoading, user, termsData]);
-
-  if (!user || isLoading) return null;
-
-  return (
-    <TermsAcceptanceModal
-      open={showTerms}
-      onAccepted={() => setShowTerms(false)}
-    />
   );
 }
 

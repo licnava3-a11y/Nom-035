@@ -99,15 +99,15 @@ export function ApprovalCalendar({ onSelectDocument }: ApprovalCalendarProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <section aria-label="Calendario de aprobaciones" className="space-y-6">
       {/* Header con controles */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={goToPreviousMonth}>
+          <Button aria-label="Mes anterior" variant="outline" size="icon" onClick={goToPreviousMonth}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <h2 className="text-2xl font-bold capitalize min-w-[200px] text-center">{monthName}</h2>
-          <Button variant="outline" size="icon" onClick={goToNextMonth}>
+          <Button aria-label="Mes siguiente" variant="outline" size="icon" onClick={goToNextMonth}>
             <ChevronRight className="h-4 w-4" />
           </Button>
           <Button variant="outline" onClick={goToToday}>
@@ -117,10 +117,10 @@ export function ApprovalCalendar({ onSelectDocument }: ApprovalCalendarProps) {
 
         <div className="flex items-center gap-2">
           <Select value={statusFilter} onValueChange={(value: any) => setStatusFilter(value)}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger aria-label="Filtrar aprobaciones por estado" className="w-[180px]">
               <SelectValue placeholder="Filtrar por estado" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent aria-label="Estados de aprobación">
               <SelectItem value="all">Todos</SelectItem>
               <SelectItem value="pending">Pendientes</SelectItem>
               <SelectItem value="completed">Completados</SelectItem>
@@ -296,6 +296,6 @@ export function ApprovalCalendar({ onSelectDocument }: ApprovalCalendarProps) {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </section>
   );
 }

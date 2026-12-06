@@ -218,9 +218,27 @@ describe("preservación de validaciones reales heredadas", () => {
     expect(workflow).toContain(
       "run: pnpm exec playwright install --with-deps chromium firefox webkit"
     );
-    expect(workflow).toContain("pnpm run dev &");
-    expect(workflow).toContain("http://localhost:3000");
-    expect(workflow).toContain("run: pnpm exec playwright test");
+    expect(workflow).toContain(
+      'run: bash scripts/e2e/run-real.sh "${{ runner.temp }}/nom035-e2e-real" 3306'
+    );
+    const runner = readFileSync(
+      resolve(process.cwd(), "scripts/e2e/run-real.sh"),
+      "utf8"
+    );
+    expect(runner).toContain("exec env -i");
+    expect(runner).toContain(
+      "node node_modules/tsx/dist/cli.mjs server/_core/index.ts"
+    );
+    expect(runner).toContain("http://127.0.0.1:3000/api/health");
+    expect(runner).toContain("node scripts/e2e/verify-http-auth.mjs");
+    expect(runner).toContain(
+      'node node_modules/@playwright/test/cli.js test --config=scripts/e2e/playwright.real.config.ts "$@"'
+    );
+    expect(runner).toContain('wait "$TEST_PID"');
+    expect(runner).toContain("trap cleanup EXIT");
+    expect(runner).not.toMatch(
+      /--grep|--project|--exclude|--pass-with-no-tests|continue-on-error/
+    );
     expect(workflow).toContain("uses: actions/upload-artifact@v4");
   });
 });

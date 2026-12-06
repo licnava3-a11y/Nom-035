@@ -1,15 +1,11 @@
 import { useAuth } from "@/_core/hooks/useAuth";
+import {
+  hasNormalizedPermission,
+  normalizeCustomPermissions,
+  type Permission,
+} from "@shared/permissions";
 
-/**
- * Tipos de permisos granulares del sistema
- */
-export type Permission = 
-  | 'can_create'      // Crear nuevos registros
-  | 'can_edit'        // Editar registros existentes
-  | 'can_delete'      // Eliminar registros
-  | 'can_view'        // Ver detalles de registros
-  | 'can_export'      // Exportar datos
-  | 'can_approve';    // Aprobar/rechazar solicitudes
+export type { Permission } from "@shared/permissions";
 
 /**
  * Matriz de permisos por rol
@@ -69,6 +65,7 @@ const PERMISSIONS_MATRIX: Record<string, Permission[]> = {
  */
 export function usePermissions() {
   const { user } = useAuth();
+  const customPermissions = normalizeCustomPermissions(user?.customPermissions);
 
   /**
    * Verifica si el usuario tiene un permiso específico
@@ -76,10 +73,11 @@ export function usePermissions() {
   const hasPermission = (permission: Permission): boolean => {
     if (!user) return false;
     
-    const userRole = user.role || 'user';
-    const rolePermissions = PERMISSIONS_MATRIX[userRole] || [];
+    const rolePermissions = Object.prototype.hasOwnProperty.call(PERMISSIONS_MATRIX, user.role)
+      ? PERMISSIONS_MATRIX[user.role]
+      : [];
     
-    return rolePermissions.includes(permission);
+    return hasNormalizedPermission(rolePermissions, permission, customPermissions);
   };
 
   /**

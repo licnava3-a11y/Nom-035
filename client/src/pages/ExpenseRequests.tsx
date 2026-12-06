@@ -14,11 +14,13 @@ import ProtectedButton from "@/components/ProtectedButton";
 import { Receipt, Plus, Edit, Trash2, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { formatExpenseAmount, normalizeExpenseAmount } from "@/lib/expenseAmount";
+import type { ExpenseRequest } from "../../../drizzle/schema";
 
 export default function ExpenseRequests() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [selectedRequest, setSelectedRequest] = useState<any>(null);
+  const [selectedRequest, setSelectedRequest] = useState<ExpenseRequest | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [requestToDelete, setRequestToDelete] = useState<number | null>(null);
   
@@ -30,7 +32,7 @@ export default function ExpenseRequests() {
   const [fechaSolicitud, setFechaSolicitud] = useState("");
 
   // Queries
-  const { data: requests, refetch } = trpc.financial.getAllExpenseRequests.useQuery();
+  const { data: requests, isLoading, error, refetch } = trpc.financial.getAllExpenseRequests.useQuery();
 
   // Mutations
   const createMutation = trpc.financial.createExpenseRequest.useMutation({
@@ -100,10 +102,10 @@ export default function ExpenseRequests() {
     });
   };
 
-  const handleEdit = (request: any) => {
+  const handleEdit = (request: ExpenseRequest) => {
     setSelectedRequest(request);
     setFolio(request.folio);
-    setMonto(request.monto.toString());
+    setMonto(normalizeExpenseAmount(request.monto) ?? "");
     setConcepto(request.concepto);
     setCategoria(request.categoria || "otro");
     const requestDate = request.fechaSolicitud instanceof Date ? request.fechaSolicitud : new Date(request.fechaSolicitud);
@@ -191,6 +193,15 @@ export default function ExpenseRequests() {
           <CardTitle>Solicitudes de Gasto Registradas</CardTitle>
         </CardHeader>
         <CardContent>
+          {isLoading && (
+            <p role="status" className="text-center text-muted-foreground py-8">Cargando solicitudes de gasto...</p>
+          )}
+          {error && (
+            <div role="alert" className="py-4">
+              <p>No se pudieron cargar las solicitudes de gasto. {error.message}</p>
+              <Button variant="outline" className="mt-2" onClick={() => refetch()}>Reintentar carga de gastos</Button>
+            </div>
+          )}
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -205,11 +216,11 @@ export default function ExpenseRequests() {
                 </tr>
               </thead>
               <tbody>
-                {requests?.map((request: any) => (
+                {requests?.map((request: ExpenseRequest) => (
                   <tr key={request.id} className="border-b">
                     <td className="p-4">{request.folio}</td>
                     <td className="p-4">{getCategoryLabel(request.categoria)}</td>
-                    <td className="p-4">${request.monto.toFixed(2)}</td>
+                    <td className="p-4">{formatExpenseAmount(request.monto, request.moneda)}</td>
                     <td className="p-4">{request.concepto}</td>
                     <td className="p-4">{new Date(request.fechaSolicitud).toLocaleDateString()}</td>
                     <td className="p-4">{getStatusBadge(request.estado)}</td>
@@ -238,8 +249,9 @@ export default function ExpenseRequests() {
                           size="sm"
                           onClick={() => handleDelete(request.id)}
                           requiredPermission="can_delete"
+                          aria-label={`Eliminar solicitud de gasto ${request.folio}`}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </ProtectedButton>
                       </div>
                     </td>
@@ -247,7 +259,7 @@ export default function ExpenseRequests() {
                 ))}
               </tbody>
             </table>
-            {!requests || requests.length === 0 && (
+            {!isLoading && !error && requests?.length === 0 && (
               <p className="text-center text-muted-foreground py-8">No hay solicitudes de gasto registradas</p>
             )}
           </div>

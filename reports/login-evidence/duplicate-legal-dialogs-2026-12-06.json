@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-06T07:43:19.566Z",
+  "domain": "https://nom035mood-32dy4ksx.manus.space",
+  "checkpoint": "ee55821a",
+  "path": "/dashboard",
+  "legal_dialog_count": 2,
+  "terms_checkbox_count": 2,
+  "mounts": ["client/src/App.tsx:TermsGuard", "client/src/components/DashboardLayout.tsx"],
+  "legal_acceptance_performed": false,
+  "personal_data_included": false,
+  "oauth_blank_page_causality": "not established"
+}

@@ -44,11 +44,9 @@ export const departmentsRouter = router({
 
           isActive: departments.isActive,
           createdAt: departments.createdAt,
-          employeeCount: sql<number>`(
-            SELECT COUNT(*) 
-            FROM ${employees} 
-            WHERE ${employees.departmentId} = ${departments.id}
-          )`,
+          // $count conserva las columnas calificadas de la correlación y decodifica
+          // COUNT como number; SQL inline aquí se reduce a departmentId = id.
+          employeeCount: db.$count(employees, eq(employees.departmentId, departments.id)),
         })
         .from(departments)
         .where(whereClause)
@@ -370,11 +368,7 @@ export const departmentsRouter = router({
         managerId: departments.managerId,
         parentId: departments.parentId,
         isActive: departments.isActive,
-        employeeCount: sql<number>`(
-          SELECT COUNT(*) 
-          FROM ${employees} 
-          WHERE ${employees.departmentId} = ${departments.id}
-        )`,
+        employeeCount: db.$count(employees, eq(employees.departmentId, departments.id)),
       })
       .from(departments)
       .where(eq(departments.isActive, true));
@@ -1212,5 +1206,4 @@ export const departmentsRouter = router({
       };
     }),
 });
-
 

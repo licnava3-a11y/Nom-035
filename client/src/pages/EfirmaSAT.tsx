@@ -9,8 +9,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Shield, Upload, Trash2, CheckCircle, XCircle, FileKey, Calendar, AlertCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { usePermissions } from '@/hooks/usePermissions';
 
 export default function EfirmaSAT() {
+  const { canDelete } = usePermissions();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [certToDelete, setCertToDelete] = useState<number | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -30,7 +32,7 @@ export default function EfirmaSAT() {
 
   // Queries
   const { data: certificates, isLoading, refetch } = trpc.digitalCertificates.list.useQuery();
-  const { data: activeCertificate } = trpc.digitalCertificates.getActiveCertificate.useQuery();
+  const { data: activeCertificate, refetch: refetchActiveCertificate } = trpc.digitalCertificates.getActiveCertificate.useQuery();
 
   // Mutations
   const uploadCertificate = trpc.digitalCertificates.upload.useMutation({
@@ -50,6 +52,7 @@ export default function EfirmaSAT() {
     onSuccess: () => {
       alert('Certificado eliminado');
       refetch();
+      refetchActiveCertificate();
     },
     onError: (error) => {
       alert(`Error: ${error.message}`);
@@ -57,9 +60,14 @@ export default function EfirmaSAT() {
   });
 
   const confirmDelete = () => {
-    if (certToDelete) {
+    if (certToDelete !== null && canDelete && !deleteCertificate.isPending) {
       deleteCertificate.mutate({ id: certToDelete });
     }
+  };
+
+  const handleDeleteConfirmChange = (open: boolean) => {
+    setDeleteConfirmOpen(open);
+    if (!open) setCertToDelete(null);
   };
 
   const validateCertificate = trpc.digitalCertificates.validateWithSAT.useMutation({
@@ -382,16 +390,21 @@ export default function EfirmaSAT() {
                         >
                           <Shield className="h-4 w-4" />
                         </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => {
-                            setCertToDelete(cert.id);
-                            setDeleteConfirmOpen(true);
-                          }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        {canDelete && (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            aria-label={`Eliminar certificado ${cert.certificateName}`}
+                            title={`Eliminar certificado ${cert.certificateName}`}
+                            disabled={deleteCertificate.isPending}
+                            onClick={() => {
+                              setCertToDelete(cert.id);
+                              setDeleteConfirmOpen(true);
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -445,16 +458,21 @@ export default function EfirmaSAT() {
                         >
                           <Shield className="h-4 w-4" />
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setCertToDelete(cert.id);
-                            setDeleteConfirmOpen(true);
-                          }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        {canDelete && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Eliminar certificado ${cert.certificateName}`}
+                            title={`Eliminar certificado ${cert.certificateName}`}
+                            disabled={deleteCertificate.isPending}
+                            onClick={() => {
+                              setCertToDelete(cert.id);
+                              setDeleteConfirmOpen(true);
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -471,8 +489,8 @@ export default function EfirmaSAT() {
 
       {/* Confirm Dialog para Eliminar */}
       <ConfirmDialog
-        open={deleteConfirmOpen}
-        onOpenChange={setDeleteConfirmOpen}
+        open={canDelete && deleteConfirmOpen}
+        onOpenChange={handleDeleteConfirmChange}
         onConfirm={confirmDelete}
         title="¿Eliminar certificado digital?"
         description="Esta acción no se puede deshacer. El certificado será eliminado permanentemente."

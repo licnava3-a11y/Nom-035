@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-06T09:48:00.085Z",
+  "checkpoint": "e0710a40",
+  "checkpointVersionFileExactlyMatches": true,
+  "version": { "timestamp": 1796549392086, "version": "20ded527" },
+  "versionStatus": 200,
+  "pathname": "/dashboard",
+  "beforeTimeOrigin": 1796546435732.9,
+  "afterTimeOrigin": 1796550472287.7,
+  "navigation": { "type": "reload", "responseStatus": 200, "redirectCount": 0 },
+  "authStatus": 200,
+  "authenticated": true,
+  "rootMounted": true,
+  "fallbackVisible": false,
+  "termsDialogs": 1,
+  "termsCheckboxes": 1,
+  "termsAcceptedByAgent": false,
+  "scope": "Real window.location.reload, followed by observation without reopening the URL. This does not validate automatic OAuth return."
+}

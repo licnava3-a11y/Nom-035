@@ -46,6 +46,7 @@ type CommentOptions = {
   rawReport?: string;
   missingReport?: boolean;
   startedAt?: string;
+  resultFile?: string;
 };
 
 type CommentPayload = {
@@ -59,7 +60,7 @@ type CommentPayload = {
 async function renderComment(options: CommentOptions = {}) {
   const createComment = vi.fn(async (_payload: CommentPayload) => ({}));
   const readFile = vi.fn((path: string, encoding: string) => {
-    expect(path).toBe("test-results/results.json");
+    expect(path).toBe(options.resultFile ?? "test-results/results.json");
     expect(encoding).toBe("utf8");
     if (options.missingReport) throw new Error("ENOENT");
     return options.rawReport ?? JSON.stringify(options.report ?? report());
@@ -68,6 +69,7 @@ async function renderComment(options: CommentOptions = {}) {
     E2E_OUTCOME: options.outcome ?? "success",
     E2E_REPORTS_STARTED_AT:
       options.startedAt ?? new Date(Date.now() - 2000).toISOString(),
+    E2E_RESULT_FILE: options.resultFile,
   };
   await runInNewContext(
     `(async () => {\n${commentScript}\n})()`,
@@ -123,16 +125,49 @@ describe("E2E workflow infrastructure regression", () => {
     );
     const run = step("Run E2E tests");
     expect(run).toMatch(/^        id: e2e_tests\s*$/m);
-    expect(run).toMatch(/^        run: pnpm exec playwright test\s*$/m);
-    expect(run).toMatch(/^          CI: true\s*$/m);
+    expect(run).toContain(
+      'run: bash scripts/e2e/run-real.sh "${{ runner.temp }}/nom035-e2e-real" 3306'
+    );
     expect(run).not.toMatch(/^        if:/m);
     expect(workflow).not.toMatch(
       /continue-on-error|--ignore-scripts|--pass-with-no-tests|--grep|--project|--exclude|testIgnore|PUPPETEER_SKIP_DOWNLOAD/
     );
-    expect(step("Start dev server")).toContain("pnpm run dev &");
-    expect(step("Wait for server to be ready")).toContain(
-      "http://localhost:3000"
+    const runner = readFileSync(
+      resolve(process.cwd(), "scripts/e2e/run-real.sh"),
+      "utf8"
     );
+    expect(runner).toContain("exec env -i");
+    expect(runner).toContain(
+      "CI=true NODE_ENV=test E2E_REAL_AUTH=true E2E_DB_DISPOSABLE=true"
+    );
+    expect(runner).toContain(
+      "node node_modules/drizzle-kit/bin.cjs push --force"
+    );
+    expect(runner).toContain(
+      "node node_modules/tsx/dist/cli.mjs scripts/e2e/seed.ts"
+    );
+    expect(runner).toContain(
+      "node node_modules/tsx/dist/cli.mjs server/_core/index.ts"
+    );
+    expect(runner).toContain("http://127.0.0.1:3000/api/health");
+    expect(runner).toContain("node scripts/e2e/verify-http-auth.mjs");
+    expect(runner).toContain(
+      'node node_modules/@playwright/test/cli.js test --config=scripts/e2e/playwright.real.config.ts "$@"'
+    );
+    expect(runner).toContain('wait "$TEST_PID"');
+    expect(runner).toContain("trap cleanup EXIT");
+    expect(runner).not.toMatch(
+      /continue-on-error|--pass-with-no-tests|--grep|--project|--exclude/
+    );
+    const config = readFileSync(
+      resolve(process.cwd(), "scripts/e2e/playwright.real.config.ts"),
+      "utf8"
+    );
+    expect(config).toContain("import original from '../../playwright.config'");
+    expect(config).toContain("...original,");
+    expect(config).not.toMatch(/projects:|testIgnore:/);
+    expect(workflow).toContain("image: mysql:8.4");
+    expect(workflow).not.toContain("secrets.");
     expect(step("Upload test results")).toContain(
       "uses: actions/upload-artifact@v4"
     );
@@ -173,6 +208,20 @@ describe("E2E workflow infrastructure regression", () => {
 });
 
 describe("actual github-script comment runtime", () => {
+  it("reads the report actually emitted by the isolated runner", async () => {
+    expect(commentStep).toContain(
+      "E2E_RESULT_FILE: ${{ runner.temp }}/nom035-e2e-real/test-results/results.json"
+    );
+    const { body, readFile } = await renderComment({
+      resultFile: "/tmp/runner/nom035-e2e-real/test-results/results.json",
+    });
+    expect(readFile).toHaveBeenCalledWith(
+      "/tmp/runner/nom035-e2e-real/test-results/results.json",
+      "utf8"
+    );
+    expect(body).toContain("E2E tests passed.");
+  });
+
   it.each(["skipped", "cancelled", "", "unknown"])(
     "does not claim tests ran when the E2E outcome is %j (including setup failure)",
     async outcome => {
